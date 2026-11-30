@@ -23,9 +23,18 @@
   tags:
     - always
 
+- name: Stat legacy /etc/sysctl.conf
+  stat:
+    path: /etc/sysctl.conf
+  register: sysctl_legacy_stat
+  tags:
+    - always
+
 - name: Build list of files that could override our canonical file
   set_fact:
-    sysctl_override_files: "{{ ['/etc/sysctl.conf'] + (sysctl_other_dropins.files | map(attribute='path') | list) }}"
+    sysctl_override_files: >-
+      {{ (['/etc/sysctl.conf'] if sysctl_legacy_stat.stat.exists else [])
+         + (sysctl_other_dropins.files | map(attribute='path') | list) }}
   tags:
     - always
 
@@ -50,43 +59,63 @@
     sysctl_active: >-
       {{
         dict(
-          sysctl_active_raw.results
-          | selectattr('rc', 'equalto', 0)
-          | map(attribute='item.key')
+          (sysctl_active_raw.results
+           | selectattr('rc', 'equalto', 0)
+           | map(attribute='item') | map(attribute='key') | list)
           | zip(
-            sysctl_active_raw.results
-            | selectattr('rc', 'equalto', 0)
-            | map(attribute='stdout')
-            | map('trim')
-            | list
-          )
-          | list
+              sysctl_active_raw.results
+              | selectattr('rc', 'equalto', 0)
+              | map(attribute='stdout') | map('trim') | list
+            )
         )
       }}
   tags:
     - always
 
-- name: Ensure sysctl hardening is set @sysctl_hardening
+- name: Remove conflicting managed keys from override files @sysctl_hardening
   ignore_errors: "{{ ansible_check_mode }}"
-  block:
-    - name: Remove conflicting managed keys from override files @sysctl_hardening
-      lineinfile:
-        path: "{{ item_file }}"
-        regexp: '^\s*{{ item.key | regex_escape }}\s*='
-        state: absent
-      loop: "{{ sysctl_override_files }}"
-      loop_control:
-        loop_var: item_file
-        label: "{{ item.key }} in {{ item_file }}"
+  lineinfile:
+    path: "{{ item }}"
+    regexp: '^\s*({{ var_sysctl_hardening.keys() | map("regex_escape") | join("|") }})\s*='
+    state: absent
+  loop: "{{ sysctl_override_files }}"
+  loop_control:
+    label: "{{ item }}"
+  when: var_sysctl_hardening | length > 0
+  tags:
+    - bl
+    - ws
+    - sec
+    - mob
+    - sysctl_hardening
 
-    - name: Set managed key in canonical drop-in file @sysctl_hardening
-      sysctl:
-        name: "{{ item.key }}"
-        value: "{{ item.value }}"
-        state: present
-        reload: true
-        ignoreerrors: true
-        sysctl_file: "{{ sysctl_canonical }}"
+- name: Ensure canonical drop-in contains every managed key @sysctl_hardening
+  ignore_errors: "{{ ansible_check_mode }}"
+  lineinfile:
+    path: "{{ sysctl_canonical }}"
+    create: true
+    mode: '0644'
+    regexp: '^\s*{{ item.key | regex_escape }}\s*='
+    line: "{{ item.key }} = {{ item.value }}"
+  loop: "{{ var_sysctl_hardening | dict2items }}"
+  loop_control:
+    label: "{{ item.key }} = {{ item.value }}"
+  tags:
+    - bl
+    - ws
+    - sec
+    - mob
+    - sysctl_hardening
+
+- name: Apply managed sysctl key when active value differs @sysctl_hardening
+  ignore_errors: "{{ ansible_check_mode }}"
+  sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    state: present
+    reload: true
+    ignoreerrors: true
+    sysctl_file: "{{ sysctl_canonical }}"
   loop: "{{ var_sysctl_hardening | dict2items }}"
   loop_control:
     label: "{{ item.key }} = {{ item.value }}"
@@ -140,3 +169,4 @@
     - sec
     - mob
     - sysctl_hardening_cleanup
+
