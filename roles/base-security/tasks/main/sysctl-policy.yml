@@ -1,15 +1,96 @@
+- name: Determine canonical sysctl drop-in file
+  set_fact:
+    sysctl_canonical: "{{ var_sysctl_file | default('/etc/sysctl.d/99-hardening.conf') }}"
+  tags:
+    - always
+
+- name: Ensure /etc/sysctl.d directory exists
+  file:
+    path: /etc/sysctl.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  tags:
+    - always
+
+- name: Find all drop-in files in /etc/sysctl.d
+  find:
+    paths: /etc/sysctl.d
+    patterns: "*.conf"
+    excludes: "{{ sysctl_canonical | basename }}"
+  register: sysctl_other_dropins
+  tags:
+    - always
+
+- name: Build list of files that could override our canonical file
+  set_fact:
+    sysctl_override_files: "{{ ['/etc/sysctl.conf'] + (sysctl_other_dropins.files | map(attribute='path') | list) }}"
+  tags:
+    - always
+
+- name: Read active values for managed sysctl keys
+  command:
+    argv:
+      - sysctl
+      - -n
+      - "{{ item.key }}"
+  register: sysctl_active_raw
+  changed_when: false
+  check_mode: false
+  failed_when: false
+  loop: "{{ var_sysctl_hardening | dict2items }}"
+  loop_control:
+    label: "{{ item.key }}"
+  tags:
+    - always
+
+- name: Index active sysctl values by key
+  set_fact:
+    sysctl_active: >-
+      {{
+        dict(
+          sysctl_active_raw.results
+          | selectattr('rc', 'equalto', 0)
+          | map(attribute='item.key')
+          | zip(
+            sysctl_active_raw.results
+            | selectattr('rc', 'equalto', 0)
+            | map(attribute='stdout')
+            | map('trim')
+            | list
+          )
+          | list
+        )
+      }}
+  tags:
+    - always
+
 - name: Ensure sysctl hardening is set @sysctl_hardening
-  ignore_errors: "{{ansible_check_mode}}"
-  sysctl:
-    name: "{{ item.key }}"
-    value: "{{ item.value }}"
-    state: present
-    reload: true
-    ignoreerrors: true
-    sysctl_file: "{{ var_sysctl_file }}"
+  ignore_errors: "{{ ansible_check_mode }}"
+  block:
+    - name: Remove conflicting managed keys from override files @sysctl_hardening
+      lineinfile:
+        path: "{{ item_file }}"
+        regexp: '^\s*{{ item.key | regex_escape }}\s*='
+        state: absent
+      loop: "{{ sysctl_override_files }}"
+      loop_control:
+        loop_var: item_file
+        label: "{{ item.key }} in {{ item_file }}"
+
+    - name: Set managed key in canonical drop-in file @sysctl_hardening
+      sysctl:
+        name: "{{ item.key }}"
+        value: "{{ item.value }}"
+        state: present
+        reload: true
+        ignoreerrors: true
+        sysctl_file: "{{ sysctl_canonical }}"
   loop: "{{ var_sysctl_hardening | dict2items }}"
   loop_control:
     label: "{{ item.key }} = {{ item.value }}"
+  when: sysctl_active[item.key] | default('') != item.value | string
   tags:
     - bl
     - ws
@@ -18,20 +99,20 @@
     - sysctl_hardening
 
 - name: Read currently managed sysctl file @sysctl_hardening_cleanup_slurp
-  ignore_errors: "{{ansible_check_mode}}"
+  ignore_errors: "{{ ansible_check_mode }}"
   slurp:
-    src: "{{ var_sysctl_file }}"
+    src: "{{ sysctl_canonical }}"
   register: var_sysctl_file_raw
   failed_when: false
   tags:
     - bl
     - ws
     - sec
-    - mob  
+    - mob
     - sysctl_hardening_cleanup_slurp
 
 - name: Compute stale sysctl entries @sysctl_hardening_cleanup_set
-  ignore_errors: "{{ansible_check_mode}}"
+  ignore_errors: "{{ ansible_check_mode }}"
   set_fact:
     var_sysctl_stale: >-
       {{ ((var_sysctl_file_raw.content | default('') | b64decode)
@@ -42,20 +123,20 @@
     - bl
     - ws
     - sec
-    - mob  
+    - mob
     - sysctl_hardening_cleanup_set
 
 - name: Remove sysctl entries no longer in the list @sysctl_hardening_cleanup
-  ignore_errors: "{{ansible_check_mode}}"
+  ignore_errors: "{{ ansible_check_mode }}"
   sysctl:
     name: "{{ item }}"
     state: absent
     reload: true
-    sysctl_file: "{{ var_sysctl_file }}"
+    sysctl_file: "{{ sysctl_canonical }}"
   loop: "{{ var_sysctl_stale }}"
   tags:
     - bl
     - ws
     - sec
-    - mob  
+    - mob
     - sysctl_hardening_cleanup
