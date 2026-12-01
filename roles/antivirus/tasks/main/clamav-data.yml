@@ -22,11 +22,6 @@
             | regex_findall('clamav-data-([0-9.]+)-([0-9]+)\.el8\.noarch\.rpm')
           }}
 
-    - name: Fail if no clamav-data RPMs were found
-      ansible.builtin.fail:
-        msg: "No clamav-data RPMs found in {{ var_clamav_epel_dir_url }}."
-      when: clamav_versions | length == 0
-
     - name: Initialize latest version/release
       ansible.builtin.set_fact:
         latest_version: "0"
