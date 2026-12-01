@@ -25,6 +25,9 @@
         line: MemorySwapMax=0
         insertafter: \[Service\]
       notify: Fapolicyd restarted
+  when:
+    - var_fapolicyd_service is defined
+    - var_fapolicyd_service
   tags:
     - ws
     - sec
