@@ -37,7 +37,7 @@
         latest_release: "{{ item.1 }}"
       loop: "{{ clamav_versions }}"
       when: >
-        (item.0 | version(latest_version, '>'))
+        (item.0 is version(latest_version, '>'))
         or (
           item.0 == latest_version
           and (item.1 | int) > (latest_release | int)
