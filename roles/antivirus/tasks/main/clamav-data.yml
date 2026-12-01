@@ -1,5 +1,4 @@
 - name: Discover the latest clamav-data RPM URL @clamav_freshclam_latest
-  ignore_errors: "{{ ansible_check_mode }}"
   when: var_clamav_data_rpm_url is not defined
   block:
     - name: Fetch the EPEL directory listing (HTML)
@@ -8,12 +7,12 @@
         return_content: true
         follow_redirects: all
         status_code: 200
+      check_mode: false
       register: epel_page
-
     - name: Store the HTML body
       ansible.builtin.set_fact:
         epel_html: "{{ epel_page.content }}"
-
+      when: epel_page.content is defined
     - name: Extract (version, release) tuples for clamav-data
       ansible.builtin.set_fact:
         clamav_versions: >-
@@ -21,28 +20,29 @@
             epel_html
             | regex_findall('clamav-data-([0-9.]+)-([0-9]+)\.el8\.noarch\.rpm')
           }}
-
+      when:
+        - epel_html is defined
+        - epel_html | length > 0
     - name: Initialize latest version/release
       ansible.builtin.set_fact:
         latest_version: "0"
         latest_release: "0"
-
+      when: clamav_versions is defined and clamav_versions | length > 0
     - name: Determine the latest version/release
       ansible.builtin.set_fact:
         latest_version: "{{ item.0 }}"
         latest_release: "{{ item.1 }}"
-      loop: "{{ clamav_versions }}"
-      when: >
-        (item.0 is version(latest_version, '>'))
-        or (
-          item.0 == latest_version
-          and (item.1 | int) > (latest_release | int)
+      loop: "{{ clamav_versions | default([]) }}"
+      when: >-
+        latest_version is defined and (
+          (item.0 is version(latest_version, '>'))
+          or (item.0 == latest_version and (item.1 | int) > (latest_release | int))
         )
-
     - name: Set var_clamav_data_rpm_url from the discovered version
       ansible.builtin.set_fact:
         var_clamav_data_rpm_url: >-
           {{ var_clamav_epel_dir_url }}clamav-data-{{ latest_version }}-{{ latest_release }}.el8.noarch.rpm
+      when: clamav_versions is defined and clamav_versions | length > 0
   tags:
     - ws
     - clamav_freshclam_latest
