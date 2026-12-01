@@ -34,31 +34,28 @@
     - mob
     - service_systemd_timesyncd_enabled
 
-- name: Systemd-timesyncd set internal pool @systemd_timesyncd_set_internal_pool
+- name: Systemd-timesyncd set internal pool via drop-in @systemd_timesyncd_set_internal_pool
   ignore_errors: "{{ ansible_check_mode }}"
   block:
-    - name: Ensure [Time] section exists @systemd_timesyncd_set_internal_pool
-      ansible.builtin.lineinfile:
-        path: /etc/systemd/timesyncd.conf
-        regexp: '^\[Time\]'
-        line: '[Time]'
-        create: true
+    - name: Ensure timesyncd drop-in directory exists @systemd_timesyncd_set_internal_pool
+      ansible.builtin.file:
+        path: /etc/systemd/timesyncd.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+
+    - name: Deploy internal pool drop-in @systemd_timesyncd_set_internal_pool
+      ansible.builtin.copy:
+        dest: /etc/systemd/timesyncd.conf.d/99-internal-pool.conf
+        owner: root
+        group: root
         mode: '0644'
-
-    - name: Systemd-timesyncd server set @systemd_timesyncd_set_internal_pool
-      ansible.builtin.lineinfile:
-        path: /etc/systemd/timesyncd.conf
-        regexp: '^#?\s*NTP\s*='
-        line: "NTP={{ var_kdc.split(',')[0] }}"
-        insertafter: '^\[Time\]'
-      notify: Restart systemd-timesyncd
-
-    - name: Systemd-timesyncd disable fallback servers @systemd_timesyncd_set_internal_pool
-      ansible.builtin.lineinfile:
-        path: /etc/systemd/timesyncd.conf
-        regexp: '^#?\s*FallbackNTP\s*='
-        line: "FallbackNTP="
-        insertafter: '^\[Time\]'
+        content: |
+          # Managed by Ansible - do not edit
+          [Time]
+          NTP={{ var_kdc.split(',')[0] }}
+          FallbackNTP=
       notify: Restart systemd-timesyncd
   when:
     - var_installation_type == "workstation"
@@ -93,6 +90,16 @@
         owner: root
         group: root
       failed_when: false
+
+    - name: Ensure timesyncd drop-in directory exists @file_0644_timesyncd_conf
+      file:
+        path: /etc/systemd/timesyncd.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+      failed_when: false
+
     - name: Find timesyncd drop-in configs @file_0644_timesyncd_conf
       find:
         paths: /etc/systemd/timesyncd.conf.d
@@ -100,16 +107,16 @@
         recurse: true
       register: result
       failed_when: false
+
     - name: Ensure permission 0644 on timesyncd drop-in configs @file_0644_timesyncd_conf
       file:
-        path: "{{item.path}}"
+        path: "{{ item.path }}"
         mode: u-x,go-wx
         owner: root
         group: root
-      with_items: "{{result.files | default([])}}"
+      loop: "{{ result.files | default([]) }}"
   tags:
     - ws
     - sec
     - mob
     - file_0644_timesyncd_conf
-    
