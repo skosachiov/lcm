@@ -1,4 +1,4 @@
-- name: Discover the latest clamav-data RPM URL
+- name: Discover the latest clamav-data RPM URL @clamav_freshclam_latest
   when: var_clamav_data_rpm_url is not defined
   block:
     - name: Fetch the EPEL directory listing (HTML)
@@ -36,7 +36,7 @@
           {{ var_clamav_epel_dir_url }}clamav-data-{{ latest_version }}-{{ latest_release }}.el8.noarch.rpm
   tags:
     - ws
-    - clamav_freshclam_workaround
+    - clamav_freshclam_latest
 
 - name: Clamav freshclam workaround @clamav_freshclam_workaround
   ignore_errors: "{{ansible_check_mode}}"
