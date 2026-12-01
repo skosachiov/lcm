@@ -1,4 +1,5 @@
 - name: Discover the latest clamav-data RPM URL @clamav_freshclam_latest
+  ignore_errors: "{{ ansible_check_mode }}"
   when: var_clamav_data_rpm_url is not defined
   block:
     - name: Fetch the EPEL directory listing (HTML)
