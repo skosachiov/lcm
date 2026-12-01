@@ -1,10 +1,23 @@
 - name: Disable core dumps with limits @disable_users_coredumps
-  ignore_errors: "{{ansible_check_mode}}"
-  lineinfile:
-    dest: /etc/security/limits.conf
-    regexp: ^[^#].*core
-    line: '*        hard       core      0'
-    create: true
+  ignore_errors: "{{ ansible_check_mode }}"
+  block:
+    - name: Ensure limits.d directory exists @disable_users_coredumps
+      ansible.builtin.file:
+        path: /etc/security/limits.d
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+    - name: Deploy core dump limit drop-in @disable_users_coredumps
+      ansible.builtin.copy:
+        dest: /etc/security/limits.d/90-disable-core-dumps.conf
+        owner: root
+        group: root
+        mode: '0644'
+        content: |
+          # Managed by Ansible - do not edit
+          *        hard       core      0
+          *        soft       core      0
   tags:
     - ws
     - sec
