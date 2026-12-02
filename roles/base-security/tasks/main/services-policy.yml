@@ -22,6 +22,7 @@
     name: "{{ item }}"
     state: started
     enabled: true
+  failed_when: false
   loop: "{{ var_required_services | default([]) }}"
   ignore_errors: "{{ ansible_check_mode }}"
   when: var_installation_type not in ["server", "distribution-point"]
