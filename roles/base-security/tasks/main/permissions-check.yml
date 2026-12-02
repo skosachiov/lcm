@@ -4,11 +4,11 @@
     - name: Check file system devices permissions Find @check_fs_devices_permissions
       shell: cat /proc/mounts | cut -f 1 -d " " | grep -v "\/fuse" | grep "\/dev\/" | sort -u
       failed_when: false
-      check_mode: no
+      check_mode: false
       register: result
       changed_when: false
     - name: Check file system devices permissions Check @check_fs_devices_permissions
-      check_mode: no
+      check_mode: false
       failed_when: false
       file:
         path: "{{item}}"
@@ -24,11 +24,11 @@
     - name: Check swap files permissions Find @check_swap_files_permissions
       shell: cat /proc/swaps | grep "\(partition\|file\)" | cut -f 1 -d " "
       failed_when: false
-      check_mode: no
+      check_mode: false
       register: result
       changed_when: false
     - name: Check swap files permissions Check @check_swap_files_permissions
-      check_mode: no
+      check_mode: false
       file:
         path: "{{item}}"
         mode: o-rwx
@@ -45,7 +45,6 @@
     group: '0'
     mode: '0700'
     recurse: true
-  when:
   tags:
     - bl
     - ws
@@ -283,7 +282,6 @@
     path: /etc/cron.d/
     group: '0'
     mode: '0700'
-  when:
   tags:
     - bl
     - ws
@@ -297,7 +295,6 @@
     path: /etc/cron.hourly/
     group: '0'
     mode: '0700'
-  when:
   tags:
     - ws
     - sec
@@ -310,7 +307,6 @@
     path: /etc/cron.daily/
     group: '0'
     mode: '0700'
-  when:
   tags:
     - ws
     - sec
@@ -323,7 +319,6 @@
     path: /etc/cron.weekly/
     group: '0'
     mode: '0700'
-  when:
   tags:
     - ws
     - sec
@@ -336,7 +331,6 @@
     path: /etc/cron.monthly/
     group: '0'
     mode: '0700'
-  when:
   tags:
     - ws
     - sec
@@ -350,7 +344,6 @@
     mode: '0600'
     owner: root
     group: root
-  when:
   tags:
     - bl
     - ws
@@ -424,7 +417,7 @@
     - name: Check dot files with write permission Find @check_dot_files_write_perm
       shell: find /home/ -maxdepth 2 -type f -name ".*" -perm /go+w
       failed_when: false
-      check_mode: no
+      check_mode: false
       register: result
       changed_when: false
     - name: Check dot files with write permission Chmod @check_dot_files_write_perm
@@ -472,7 +465,6 @@
     mode: '0644'
     owner: root
     group: root
-  when:
   tags:
     - bl
     - ws
@@ -489,6 +481,7 @@
         paths: /etc
         patterns: "(rc[0-6S]|init)\\.d"
         file_type: directory
+        use_regex: true
         recurse: no
       register: find_rc_d
     - name: Set rc.d permissions @set_rc_d_permissions
