@@ -472,7 +472,6 @@
     - mob
     - file_permissions_resolv_conf
 
-
 - name: Set rc.d permissions @set_rc_d_permissions
   ignore_errors: "{{ansible_check_mode}}"
   block:
