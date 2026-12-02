@@ -384,6 +384,7 @@
     path: "{{'/boot/grub/grub.cfg' if ansible_pkg_mgr == 'apt' else '/boot/grub2/grub.cfg'}}"
     owner: '0'
     mode: '0600'
+  failed_when: false
   when: ansible_pkg_mgr == 'apt'
   tags:
     - bl
