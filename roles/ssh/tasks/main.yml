@@ -5,6 +5,7 @@
     state: present
   tags:
     - bl
+    - reportable
     - ws
     - openssh_server_is_installed
 
@@ -78,6 +79,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -106,6 +108,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mac
@@ -132,6 +135,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_disable_hostbased_auth
@@ -157,6 +161,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_ignorerhosts
@@ -206,6 +211,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_logingracetime
@@ -231,6 +237,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_disable_emptypasswords
@@ -280,6 +287,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_disable_root_login
@@ -305,6 +313,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_disable_userenvironment
@@ -356,6 +365,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_disable_x11forwarding
@@ -516,6 +526,7 @@
     state: started
   tags:
     - bl
+    - reportable
     - ws
     - openssh_server_is_started
 
@@ -540,6 +551,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_disable_tcp_forwarding
@@ -565,6 +577,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_disable_permit_tunnel
@@ -590,6 +603,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_disable_gateway_ports
@@ -628,6 +642,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_set_banner
@@ -653,6 +668,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_disable_password_auth
@@ -678,6 +694,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_disable_kbd_interactive
@@ -703,6 +720,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_hostkey_algorithms
@@ -730,6 +748,7 @@
       notify: Sshd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sshd_only_approved_kex

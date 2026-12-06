@@ -5,6 +5,7 @@
     state: present
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -47,6 +48,7 @@
       notify: Auditd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -63,6 +65,7 @@
     create: true
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -78,6 +81,7 @@
     create: true
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -93,6 +97,7 @@
     create: true
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -108,6 +113,7 @@
     create: true
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -126,6 +132,7 @@
       notify: Auditd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - audispd_conf_q_depth
@@ -143,6 +150,8 @@
         regexp: ^active
         line: active = no
       when: result.stat.exists
+      tags:
+        - reportable
   tags:
     - bl
     - ws
@@ -176,6 +185,8 @@
         path: /etc/audit/rules.d/{{item}}
         state: absent
       with_items: "{{ remote_files | difference(local_files) }}"
+      tags:
+        - reportable
   tags:
     - bl
     - ws
@@ -192,6 +203,7 @@
   notify: Auditd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -208,6 +220,7 @@
   notify: Auditd restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -224,6 +237,7 @@
     create: true
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -242,6 +256,8 @@
       debug:
         msg: "Auditd rules count is less than the norm"
       when: items.stdout_lines|length < var_auditd_rules_count|int
+      tags:
+        - reportable
   tags:
     - bl
     - ws
@@ -256,6 +272,7 @@
     enabled: true
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob

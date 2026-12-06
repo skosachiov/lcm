@@ -37,6 +37,8 @@
 
           # EOF
       notify: Cron restarted
+      tags:
+        - reportable
   tags:
     - bl
     - ws

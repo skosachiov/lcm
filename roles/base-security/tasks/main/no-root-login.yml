@@ -16,6 +16,7 @@
     content: ''
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - no_direct_root_logins
@@ -28,6 +29,7 @@
     state: absent
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - securetty_root_login_console_only

@@ -10,6 +10,8 @@
       loop: "{{ var_forbidden_services | default([]) }}"
       ignore_errors: "{{ ansible_check_mode }}"
       when: item in ansible_facts.services or (item ~ '.service') in ansible_facts.services
+      tags:
+        - reportable
   when: var_installation_type not in ["server", "distribution-point"]
   tags:
     - bl
@@ -28,6 +30,7 @@
   when: var_installation_type not in ["server", "distribution-point"]
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - required_services

@@ -61,6 +61,8 @@
     - name: Standard luks uuid
       shell: cryptsetup config --label storage_crypt {{crypto_luks_device}}
       when: result.stdout | trim != 'storage_crypt'
+      tags:
+        - reportable
     - name: Standard luks crypttab
       copy:
         dest: /etc/crypttab
@@ -68,6 +70,8 @@
           storage_crypt LABLE=storage_crypt
           none luks,discard,tpm2-device=auto,tpm2-measure-pcr=yes,tpm2-measure-keyslot-nvpcr=cryptsetup
         mode: '0644'
+      tags:
+        - reportable
   when: var_secure_boot
   tags:
     - bl
@@ -166,6 +170,8 @@
         remote_src: true
         mode: '0644'
       when: not uki_file.stat.exists
+      tags:
+        - reportable
     - name: Copy BOOTX64.CSV
       copy:
         dest: /boot/efi/EFI/debian/BOOTX64.CSV
@@ -173,6 +179,8 @@
           {{var_uki_filename}},linux-uki,,This is the boot entry for linux-uki
         mode: '0600'
       when: not uki_file.stat.exists
+      tags:
+        - reportable
     - name: Copy SB file to EFI
       copy:
         src: /tmp/artifact/systemd-bootx64-signed.efi
@@ -183,12 +191,16 @@
       loop:
         - systemd-bootx64-signed.efi
         - systemd-bootx64.efi
+      tags:
+        - reportable
     - name: Copy systemd-boot file to EFI
       copy:
         src: /usr/lib/systemd/boot/efi/systemd-bootx64-signed.efi
         dest: /boot/efi/EFI/systemd/systemd-bootx64.efi
         remote_src: true
         mode: '0600'
+      tags:
+        - reportable
   when: var_secure_boot
   tags:
     - bl
@@ -211,6 +223,8 @@
         content: |
           title linux-uki
           efi /EFI/debian/{{var_uki_filename}}
+      tags:
+        - reportable
     - name: Systemd-boot loader config
       copy:
         dest: /boot/efi/loader/loader.conf
@@ -219,6 +233,8 @@
           default uki.conf
           editor no
       register: result
+      tags:
+        - reportable
     - name: Systemd-boot install record and default
       shell: |
         efibootmgr | grep -oP '^Boot\K00[0-9A-F]+' | xargs -I {} efibootmgr -b {} -B
@@ -226,6 +242,8 @@
         bootctl set-default "Linux Boot Manager"
       notify: Reboot system
       when: result.changed
+      tags:
+        - reportable
   when: var_secure_boot
   tags:
     - bl
@@ -306,6 +324,8 @@
           {% endif %} {{crypto_luks_device}}
       notify: Reboot system
       when: result_hash.rc != 0 or result_pubkey.rc != 0
+      tags:
+        - reportable
   when: secure_boot_status
   tags:
     - bl

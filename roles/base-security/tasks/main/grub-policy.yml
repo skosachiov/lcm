@@ -39,6 +39,7 @@
   when: ansible_pkg_mgr == 'apt'
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -55,6 +56,7 @@
   when: ansible_pkg_mgr == 'apt'
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -155,6 +157,8 @@
         and item.stat.age > (24 * 60 * 60 * 120)
       loop: "{{ grub_pw_stat.results | default([]) }}"
       notify: Update grub
+      tags:
+        - reportable
   when: ansible_pkg_mgr == 'apt'
   tags:
     - bl
@@ -221,6 +225,8 @@
         - grub_new_line is defined
         - grub_current != (grub_new_line | trim)
       register: grub_updated
+      tags:
+        - reportable
 
     - name: Update GRUB boot config (Debian) @grub_kernel_args
       ignore_errors: "{{ansible_check_mode}}"
@@ -230,6 +236,8 @@
         - grub_updated is changed
         - ansible_os_family == 'Debian'
       changed_when: true
+      tags:
+        - reportable
 
     - name: Update GRUB boot config (RedHat) @grub_kernel_args
       ignore_errors: "{{ansible_check_mode}}"
@@ -239,6 +247,8 @@
         - grub_updated is changed
         - ansible_os_family == 'RedHat'
       changed_when: true
+      tags:
+        - reportable
   tags:
     - bl
     - ws
@@ -264,6 +274,8 @@
       changed_when: >-
         (cmdline_missing_args | length > 0)
         or (cmdline_forbidden_args | length > 0)
+      tags:
+        - reportable
   tags:
     - bl
     - ws

@@ -27,6 +27,8 @@
         masked: false
       failed_when: false
       when: '"systemd-timesyncd" in ansible_facts.packages'
+      tags:
+        - reportable
   tags:
     - bl
     - ws
@@ -57,6 +59,8 @@
           NTP={{ var_kdc.split(',')[0] }}
           FallbackNTP=
       notify: Restart systemd-timesyncd
+      tags:
+        - reportable
   when:
     - var_installation_type == "workstation"
     - var_internal_ansible_ip | default(false) | bool

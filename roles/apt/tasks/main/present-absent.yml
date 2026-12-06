@@ -53,6 +53,7 @@
   ignore_errors: true
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -87,6 +88,7 @@
   ignore_errors: true
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -134,6 +136,8 @@
           - "Unwanted packages ({{ unwanted_packages | length }}): {{ unwanted_packages }}"
       changed_when: >-
         (missing_packages | length > 0) or (unwanted_packages | length > 0)
+      tags:
+        - reportable
   tags:
     - bl
     - ws

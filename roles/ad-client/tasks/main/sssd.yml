@@ -16,6 +16,7 @@
         state: present
   tags:
     - bl
+    - reportable
     - ws
     - sssd_packages_are_present
 
@@ -26,6 +27,7 @@
     enabled: true
   tags:
     - bl
+    - reportable
     - ws
     - sssd_service_enabled
 
@@ -85,6 +87,8 @@
         mode: 0600
       notify: Sssd restarted
       when: stat_result.stat.exists and line_result is not changed
+      tags:
+        - reportable
   tags:
     - bl
     - ws

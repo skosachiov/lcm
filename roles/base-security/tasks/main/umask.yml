@@ -17,6 +17,7 @@
         create: true
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob

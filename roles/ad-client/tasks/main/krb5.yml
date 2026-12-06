@@ -28,6 +28,7 @@
          {{var_local_domain}} = {{var_default_realm}}
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - krb5_conf

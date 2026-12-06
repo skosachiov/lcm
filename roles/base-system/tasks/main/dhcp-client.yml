@@ -25,6 +25,7 @@
     - dhclient_conf.stat.exists
   tags:
     - bl
+    - reportable
     - ws
     - comment_out_manual_dhclient
 

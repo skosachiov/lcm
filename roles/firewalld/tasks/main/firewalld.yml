@@ -24,6 +24,8 @@
         state: started
       when:
         - '"firewalld" in ansible_facts.packages'
+      tags:
+        - reportable
   tags:
     - bl
     - ws
@@ -79,6 +81,7 @@
       notify: Firewalld restarted
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -115,6 +118,8 @@
         msg: "{{item}}"
       with_items: "{{items.stdout.split()}}"
       when: item not in var_fw_services_whitelist
+      tags:
+        - reportable
     - name: Verify firewalld Get ports @verify_firewalld_rules
       shell: 'firewall-cmd --list-all-zones | grep -Eo "[0-9]{1,5}\/(tcp|udp)"'
       register: items
@@ -127,6 +132,8 @@
         msg: "{{item}}"
       with_items: "{{items.stdout.split()}}"
       when: item not in var_fw_ports_whitelist
+      tags:
+        - reportable
     - name: Verify firewalld rules Get active zones @verify_firewalld_rules
       shell: "firewall-cmd --get-active-zones | grep '^[a-z]' | awk '{print $1}'"
       register: items
@@ -139,6 +146,8 @@
         msg: "{{item}}"
       with_items: "{{items.stdout.split()}}"
       when: item not in var_fw_active_zones
+      tags:
+        - reportable
     - name: Verify firewalld rules Get default zone @verify_firewalld_rules
       shell: "firewall-cmd --get-default-zone"
       register: items
@@ -151,6 +160,8 @@
         msg: "{{item}}"
       with_items: "{{items.stdout.split()}}"
       when: item not in var_fw_default_zone
+      tags:
+        - reportable
     - name: Verify firewalld rules Get target @verify_firewalld_rules
       shell: "firewall-cmd --zone={{var_fw_default_zone[0]}} --permanent --get-target"
       register: items
@@ -163,6 +174,8 @@
         msg: "{{item}}"
       with_items: "{{items.stdout.split()}}"
       when: item not in var_fw_target
+      tags:
+        - reportable
   tags:
     - bl
     - ws

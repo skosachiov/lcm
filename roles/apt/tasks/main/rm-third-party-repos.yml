@@ -25,6 +25,8 @@
         regexp: '^(deb\s.*)'
         replace: '# \1'
       with_items: "{{ result.files }}"
+      tags:
+        - reportable
   tags:
     - bl
     - ws

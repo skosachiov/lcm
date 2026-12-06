@@ -115,12 +115,16 @@
         state: present
         policy_rc_d: 101
       when: ansible_os_family == 'Debian'
+      tags:
+        - reportable
 
     - name: Install UFW on other hosts
       ansible.builtin.package:
         name: ufw
         state: present
       when: ansible_os_family != 'Debian'
+      tags:
+        - reportable
 
     - name: Read the UFW before-rules files
       ansible.builtin.slurp:
@@ -147,6 +151,8 @@
         block: "{{ ufw_filters[item.family] }}"
       loop: "{{ ufw_before_rules }}"
       notify: Ufw reloaded
+      tags:
+        - reportable
 
     - name: Check for the old UFW masquerade helper
       ansible.builtin.stat:
@@ -156,6 +162,8 @@
     - name: Stop masquerading managed by the previous UFW role
       ansible.builtin.command: /etc/ufw/lcm-policy-nat stop
       when: ufw_legacy_nat.stat.exists
+      tags:
+        - reportable
 
     - name: Remove the old managed masquerade hook
       ansible.builtin.blockinfile:
@@ -163,6 +171,8 @@
         marker: '# {mark} LCM POLICY MASQUERADE'
         state: absent
       notify: Ufw reloaded
+      tags:
+        - reportable
 
     - name: Remove the old managed forwarding settings
       ansible.builtin.blockinfile:
@@ -170,11 +180,15 @@
         marker: '# {mark} LCM POLICY FORWARDING'
         state: absent
       notify: Ufw reloaded
+      tags:
+        - reportable
 
     - name: Remove the old masquerade helper
       ansible.builtin.file:
         path: /etc/ufw/lcm-policy-nat
         state: absent
+      tags:
+        - reportable
 
     - name: Remove firewalld before activating UFW
       ansible.builtin.package:
@@ -189,20 +203,28 @@
         - {direction: incoming, policy: deny}
         - {direction: outgoing, policy: allow}
         - {direction: routed, policy: deny}
+      tags:
+        - reportable
 
     - name: Set UFW logging
       community.general.ufw:
         logging: "{{ 'off' if var_firewall_logging == 'off' else 'low' }}"
+      tags:
+        - reportable
 
     - name: Enable the configured UFW firewall
       community.general.ufw:
         state: enabled
+      tags:
+        - reportable
 
     - name: Enable the UFW system service
       ansible.builtin.service:
         name: ufw
         enabled: true
         state: started
+      tags:
+        - reportable
 
     - name: Apply pending UFW changes before verification
       ansible.builtin.meta: flush_handlers
@@ -226,10 +248,14 @@
             'Default: deny (incoming), allow (outgoing), deny (routed)' in ufw_status.stdout
             or 'Default: deny (incoming), allow (outgoing), disabled (routed)' in ufw_status.stdout
         quiet: true
+      tags:
+        - reportable
    
     - name: Verify the shared forwarding filter is loaded
       ansible.builtin.command: iptables -C ufw-before-forward -j DROP
       changed_when: false
+      tags:
+        - reportable
   tags: [bl, ws, sec, verify_ufw_rules]
 
 - name: Check listening ports @check_listening_ports

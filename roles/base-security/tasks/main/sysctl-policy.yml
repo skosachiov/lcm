@@ -84,6 +84,7 @@
   when: var_sysctl_hardening | length > 0
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -102,6 +103,7 @@
     label: "{{ item.key }} = {{ item.value }}"
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -123,6 +125,7 @@
   when: sysctl_active[item.key] | default('') != item.value | string
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -167,6 +170,7 @@
   loop: "{{ var_sysctl_stale }}"
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
