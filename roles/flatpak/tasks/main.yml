@@ -21,10 +21,12 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Flatpak apps install List @flatpak_apps_install
+      tags: flatpak_apps_install
       changed_when: false
       shell: "flatpak --columns=application list"
       register: fp_installed
     - name: Flatpak apps install Install diff @flatpak_apps_install
+      tags: flatpak_apps_install
       shell: "flatpak install --system --noninteractive -y {{item}}"
       with_items: "{{var_fp_applications | difference(fp_installed.stdout_lines)}}"
   when: ansible_distribution_major_version|int > 7

@@ -36,6 +36,7 @@
 - name: Set krb5 trace @set_krb5_trace
   block:
     - name: Set krb5 trace in /etc/profile @set_krb5_trace
+      tags: set_krb5_trace
       lineinfile:
         dest: /etc/profile
         line: export KRB5_TRACE="/var/log/krb5_trace.log"
@@ -43,6 +44,7 @@
         state: present
         create: true
     - name: Set krb5 trace in /etc/rc.local @set_krb5_trace
+      tags: set_krb5_trace
       blockinfile:
         dest: /etc/rc.local
         marker_begin: BEGIN_KRB5_TRACE

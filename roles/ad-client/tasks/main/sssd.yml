@@ -1,6 +1,7 @@
 - name: Sssd packages are present @sssd_packages_are_present
   block:
     - name: Sssd packages are present Common @sssd_packages_are_present
+      tags: sssd_packages_are_present
       package:
         name:
           - realmd
@@ -11,6 +12,7 @@
           - keyutils
         state: present
     - name: Sssd packages are present Specific @sssd_packages_are_present
+      tags: sssd_packages_are_present
       package:
         name: "{{['libnss-sss', 'libpam-sss'] if ansible_pkg_mgr == 'apt' else 'sssd-client'}}"
         state: present
@@ -69,10 +71,12 @@
 - name: Check and fix existing sssd.conf @check_existing_sssd_conf
   block:
     - name: Check and fix existing sssd.conf Stat file @check_existing_sssd_conf
+      tags: check_existing_sssd_conf
       stat:
         path: /etc/sssd/sssd.conf
       register: stat_result
     - name: Check and fix existing sssd.conf Check line @check_existing_sssd_conf
+      tags: check_existing_sssd_conf
       check_mode: true
       lineinfile:
         path: /etc/sssd/sssd.conf
@@ -89,6 +93,7 @@
       when: stat_result.stat.exists and line_result is not changed
       tags:
         - reportable
+        - check_existing_sssd_conf
   tags:
     - bl
     - ws
@@ -98,6 +103,7 @@
 - name: Pam mkhomedir @pam_mkhomedir
   block:
     - name: Pam mkhomedir deb @pam_mkhomedir
+      tags: pam_mkhomedir
       lineinfile:
         dest: /etc/pam.d/common-session
         regexp: ^\s*session\s*optional\s*pam_mkhomedir.so
@@ -105,6 +111,7 @@
         insertbefore: ^\s*session\s*required\s*pam_unix.so
       when: ansible_pkg_mgr == 'apt'
     - name: Pam mkhomedir rpm @pam_mkhomedir
+      tags: pam_mkhomedir
       package:
         name: authselect-compat
         state: present
@@ -112,6 +119,7 @@
         - ansible_pkg_mgr == 'dnf'
         - ansible_os_family == "RedHat" and ansible_distribution_major_version | int < 10
     - name: Pam mkhomedir rpm @pam_mkhomedir
+      tags: pam_mkhomedir
       shell: authconfig --enablemkhomedir --update
       when: ansible_pkg_mgr == 'dnf'
   tags:

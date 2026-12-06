@@ -1,4 +1,4 @@
-- name: Set rsyslog all to remote loghost
+- name: Set rsyslog all to remote loghost @rsyslog_all_remote_loghost
   lineinfile:
     dest: /etc/rsyslog.conf
     regexp: ^\*\.\*

@@ -1,4 +1,5 @@
-- include_tasks: "{{ tasks_file }}"
+- name: Include UFW task files @include_ufw_task_files
+  include_tasks: "{{ tasks_file }}"
   loop_control:
     loop_var: tasks_file
   with_fileglob:
@@ -6,3 +7,4 @@
   when: var_firewall_frontend == "ufw"
   tags:
     - always    
+    - include_ufw_task_files

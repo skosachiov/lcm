@@ -2,6 +2,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set sudoers groups User @set_sudoers_groups
+      tags: set_sudoers_groups
       blockinfile:
         dest: /etc/sudoers
         marker_begin: BEGIN_GROUPS
@@ -19,6 +20,7 @@
         validate: /usr/sbin/visudo -cf %s
       when: var_profile not in ["admin", "superadmin"]
     - name: Set sudoers groups Admin @set_sudoers_groups
+      tags: set_sudoers_groups
       blockinfile:
         dest: /etc/sudoers
         marker_begin: BEGIN_GROUPS
@@ -53,12 +55,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Check sudoers users Get groups @check_sudoers_users
+      tags: check_sudoers_users
       shell: awk '{print $1}' /etc/sudoers | grep "%" | cut -c 2- | xargs -I {} grep {} /etc/group
       failed_when: false
       check_mode: no
       register: result
       changed_when: false
     - name: Check sudoers users Whitelist compare @check_sudoers_users
+      tags: check_sudoers_users
       changed_when: true
       failed_when: false
       debug:
@@ -74,11 +78,13 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Find /etc/sudoers.d/ files @sudo_remove_nopasswd
+      tags: sudo_remove_nopasswd
       find:
         paths:
           - /etc/sudoers.d/
       register: sudoers
     - name: Remove lines containing NOPASSWD @sudo_remove_nopasswd
+      tags: sudo_remove_nopasswd
       replace:
         regexp: '(^(?!#).*^(?!.*({{var_ansible_username}})).*[\s]+NOPASSWD[\s]*\:.*$)'
         replace: '# \g<1>'

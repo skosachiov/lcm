@@ -1,10 +1,12 @@
-- name: Printer cups-pdf and inotify
+- name: Printer cups-pdf and inotify @printer_cups_pdf_and_inotify
   block:
-    - name: Printer cups-pdf and inotify Skel dir
+    - name: Printer cups-pdf and inotify Skel dir @printer_cups_pdf_and_inotify_skel_dir
+      tags: printer_cups_pdf_and_inotify_skel_dir
       file:
           path: /etc/skel/.cups-pdf
           state: directory
-    - name: Printer cups-pdf and inotify
+    - name: Printer cups-pdf and inotify @install_cups_pdf_inotify
+      tags: install_cups_pdf_inotify
       copy:
         dest: /etc/profile.d/inotify-print.sh
         mode: a+rx

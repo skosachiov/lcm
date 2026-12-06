@@ -1,8 +1,10 @@
-- include_tasks: "{{ tasks_file }}"
+- name: Include firewalld task files @include_firewalld_task_files
+  include_tasks: "{{ tasks_file }}"
   loop_control:
     loop_var: tasks_file
   with_fileglob:
     - main/*.yml
   when: var_firewall_frontend == "firewalld"
   tags:
-    - always    
+    - always
+    - include_firewalld_task_files

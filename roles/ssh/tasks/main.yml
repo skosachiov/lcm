@@ -9,7 +9,7 @@
     - ws
     - openssh_server_is_installed
 
-- name: Gather effective SSHD configuration (sshd -T)
+- name: Gather effective SSHD configuration (sshd -T) @gather_effective_sshd_config
   command: /usr/sbin/sshd -T
   register: sshd_effective_raw
   changed_when: false
@@ -17,8 +17,9 @@
   check_mode: false
   tags:
     - always
+    - gather_effective_sshd_config
 
-- name: Parse effective SSHD parameters into dictionary
+- name: Parse effective SSHD parameters into dictionary @parse_effective_sshd_config
   set_fact:
     sshd_cfg: >-
       {{
@@ -30,8 +31,9 @@
       }}
   tags:
     - always
+    - parse_effective_sshd_config
 
-- name: Ensure /etc/ssh/sshd_config.d directory exists
+- name: Ensure /etc/ssh/sshd_config.d directory exists @ensure_sshd_drop_in_directory
   file:
     path: /etc/ssh/sshd_config.d
     state: directory
@@ -40,8 +42,9 @@
     mode: '0755'
   tags:
     - always
+    - ensure_sshd_drop_in_directory
 
-- name: Find all drop-in files in /etc/ssh/sshd_config.d
+- name: Find all drop-in files in /etc/ssh/sshd_config.d @find_sshd_drop_in_files
   find:
     paths: /etc/ssh/sshd_config.d
     patterns: "*.conf"
@@ -49,12 +52,14 @@
   register: sshd_other_dropins
   tags:
     - always
+    - find_sshd_drop_in_files
 
-- name: Build list of files that could override 00-hardening.conf
+- name: Build list of files that could override 00-hardening.conf @list_sshd_override_files
   set_fact:
     sshd_override_files: "{{ ['/etc/ssh/sshd_config'] + (sshd_other_dropins.files | map(attribute='path') | list) }}"
   tags:
     - always
+    - list_sshd_override_files
 
 - name: SSHD Only Approved Ciphers @sshd_only_approved_ciphers
   ignore_errors: "{{ ansible_check_mode }}"
@@ -63,12 +68,14 @@
   when: sshd_cfg['ciphers'] | default('') != target_val
   block:
     - name: Remove conflicting Ciphers from sshd_config and other .d files @sshd_only_approved_ciphers
+      tags: sshd_only_approved_ciphers
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*Ciphers\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set Ciphers in 00-hardening.conf @sshd_only_approved_ciphers
+      tags: sshd_only_approved_ciphers
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -92,12 +99,14 @@
   when: sshd_cfg['macs'] | default('') != target_val
   block:
     - name: Remove conflicting MACs from sshd_config and other .d files @sshd_only_approved_macs
+      tags: sshd_only_approved_macs
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*MACs\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set MACs in 00-hardening.conf @sshd_only_approved_macs
+      tags: sshd_only_approved_macs
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -119,12 +128,14 @@
   when: sshd_cfg['hostbasedauthentication'] | default('') != 'no'
   block:
     - name: Remove conflicting HostbasedAuthentication @sshd_disable_hostbased_auth
+      tags: sshd_disable_hostbased_auth
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*HostbasedAuthentication\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set HostbasedAuthentication no in 00-hardening.conf @sshd_disable_hostbased_auth
+      tags: sshd_disable_hostbased_auth
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -145,12 +156,14 @@
   when: sshd_cfg['ignorerhosts'] | default('') != 'yes'
   block:
     - name: Remove conflicting IgnoreRhosts @sshd_ignorerhosts
+      tags: sshd_ignorerhosts
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*IgnoreRhosts\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set IgnoreRhosts yes in 00-hardening.conf @sshd_ignorerhosts
+      tags: sshd_ignorerhosts
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -171,12 +184,14 @@
   when: sshd_cfg['loglevel'] | default('') | upper != 'INFO'
   block:
     - name: Remove conflicting LogLevel @sshd_loglevel_info
+      tags: sshd_loglevel_info
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*LogLevel\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set LogLevel INFO in 00-hardening.conf @sshd_loglevel_info
+      tags: sshd_loglevel_info
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -195,12 +210,14 @@
   when: sshd_cfg['logingracetime'] | default('') not in ['60', '1m']
   block:
     - name: Remove conflicting LoginGraceTime @sshd_logingracetime
+      tags: sshd_logingracetime
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*LoginGraceTime\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set LoginGraceTime 1m in 00-hardening.conf @sshd_logingracetime
+      tags: sshd_logingracetime
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -221,12 +238,14 @@
   when: sshd_cfg['permitemptypasswords'] | default('') != 'no'
   block:
     - name: Remove conflicting PermitEmptyPasswords @sshd_disable_emptypasswords
+      tags: sshd_disable_emptypasswords
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*PermitEmptyPasswords\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set PermitEmptyPasswords no in 00-hardening.conf @sshd_disable_emptypasswords
+      tags: sshd_disable_emptypasswords
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -247,12 +266,14 @@
   when: sshd_cfg['maxauthtries'] | default('') != '4'
   block:
     - name: Remove conflicting MaxAuthTries @sshd_set_maxauthtries
+      tags: sshd_set_maxauthtries
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*MaxAuthTries\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set MaxAuthTries 4 in 00-hardening.conf @sshd_set_maxauthtries
+      tags: sshd_set_maxauthtries
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -271,12 +292,14 @@
   when: sshd_cfg['permitrootlogin'] | default('') != 'no'
   block:
     - name: Remove conflicting PermitRootLogin across all files @sshd_disable_root_login
+      tags: sshd_disable_root_login
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*PermitRootLogin\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set PermitRootLogin no in 00-hardening.conf @sshd_disable_root_login
+      tags: sshd_disable_root_login
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -297,12 +320,14 @@
   when: sshd_cfg['permituserenvironment'] | default('') != 'no'
   block:
     - name: Remove conflicting PermitUserEnvironment @sshd_disable_userenvironment
+      tags: sshd_disable_userenvironment
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*PermitUserEnvironment\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set PermitUserEnvironment no in 00-hardening.conf @sshd_disable_userenvironment
+      tags: sshd_disable_userenvironment
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -325,12 +350,14 @@
   when: sshd_cfg['protocol'] | default('') != '2'
   block:
     - name: Remove conflicting Protocol @sshd_protocol_2
+      tags: sshd_protocol_2
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*Protocol\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set Protocol 2 in 00-hardening.conf @sshd_protocol_2
+      tags: sshd_protocol_2
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -349,12 +376,14 @@
   when: sshd_cfg['x11forwarding'] | default('') != 'no'
   block:
     - name: Remove conflicting X11Forwarding @sshd_disable_x11forwarding
+      tags: sshd_disable_x11forwarding
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*X11Forwarding\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set X11Forwarding no in 00-hardening.conf @sshd_disable_x11forwarding
+      tags: sshd_disable_x11forwarding
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -375,12 +404,14 @@
   when: sshd_cfg['clientaliveinterval'] | default('') != '600'
   block:
     - name: Remove conflicting ClientAliveInterval @sshd_set_idle_timeout
+      tags: sshd_set_idle_timeout
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*ClientAliveInterval\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set ClientAliveInterval 600 in 00-hardening.conf @sshd_set_idle_timeout
+      tags: sshd_set_idle_timeout
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -399,12 +430,14 @@
   when: sshd_cfg['clientalivecountmax'] | default('') != '1'
   block:
     - name: Remove conflicting ClientAliveCountMax @sshd_set_keepalive
+      tags: sshd_set_keepalive
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*ClientAliveCountMax\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set ClientAliveCountMax 1 in 00-hardening.conf @sshd_set_keepalive
+      tags: sshd_set_keepalive
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -423,12 +456,14 @@
   when: sshd_cfg['maxsessions'] | default('') != '3'
   block:
     - name: Remove conflicting MaxSessions @sshd_set_max_sessions
+      tags: sshd_set_max_sessions
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*MaxSessions\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set MaxSessions 3 in 00-hardening.conf @sshd_set_max_sessions
+      tags: sshd_set_max_sessions
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -449,12 +484,14 @@
   when: sshd_cfg['allowgroups'] | default('') != allowgroups_target
   block:
     - name: Remove conflicting AllowGroups @sshd_set_allowgroups
+      tags: sshd_set_allowgroups
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*AllowGroups\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set AllowGroups in 00-hardening.conf @sshd_set_allowgroups
+      tags: sshd_set_allowgroups
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -475,12 +512,14 @@
   when: sshd_cfg['allowusers'] | default('') != allowusers_target
   block:
     - name: Remove conflicting AllowUsers @sshd_set_allowusers
+      tags: sshd_set_allowusers
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*AllowUsers\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set AllowUsers in 00-hardening.conf @sshd_set_allowusers
+      tags: sshd_set_allowusers
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -499,12 +538,14 @@
   when: sshd_cfg['maxstartups'] | default('') != '10:30:60'
   block:
     - name: Remove conflicting MaxStartups @sshd_maxstartups
+      tags: sshd_maxstartups
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*MaxStartups\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set MaxStartups in 00-hardening.conf @sshd_maxstartups
+      tags: sshd_maxstartups
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -535,12 +576,14 @@
   when: sshd_cfg['allowtcpforwarding'] | default('') != 'no'
   block:
     - name: Remove conflicting AllowTcpForwarding @sshd_disable_tcp_forwarding
+      tags: sshd_disable_tcp_forwarding
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*AllowTcpForwarding\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set AllowTcpForwarding no in 00-hardening.conf @sshd_disable_tcp_forwarding
+      tags: sshd_disable_tcp_forwarding
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -561,12 +604,14 @@
   when: sshd_cfg['permittunnel'] | default('') != 'no'
   block:
     - name: Remove conflicting PermitTunnel @sshd_disable_permit_tunnel
+      tags: sshd_disable_permit_tunnel
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*PermitTunnel\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set PermitTunnel no in 00-hardening.conf @sshd_disable_permit_tunnel
+      tags: sshd_disable_permit_tunnel
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -587,12 +632,14 @@
   when: sshd_cfg['gatewayports'] | default('') != 'no'
   block:
     - name: Remove conflicting GatewayPorts @sshd_disable_gateway_ports
+      tags: sshd_disable_gateway_ports
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*GatewayPorts\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set GatewayPorts no in 00-hardening.conf @sshd_disable_gateway_ports
+      tags: sshd_disable_gateway_ports
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -613,6 +660,7 @@
   when: sshd_cfg['banner'] | default('') != '/etc/issue.net'
   block:
     - name: Create SSH warning banner file @sshd_set_banner
+      tags: sshd_set_banner
       copy:
         dest: /etc/issue.net
         content: |
@@ -626,12 +674,14 @@
         group: root
         mode: '0644'
     - name: Remove conflicting Banner @sshd_set_banner
+      tags: sshd_set_banner
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*Banner\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set Banner path in 00-hardening.conf @sshd_set_banner
+      tags: sshd_set_banner
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -652,12 +702,14 @@
   when: sshd_cfg['passwordauthentication'] | default('') != 'no'
   block:
     - name: Remove conflicting PasswordAuthentication @sshd_disable_password_auth
+      tags: sshd_disable_password_auth
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*PasswordAuthentication\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set PasswordAuthentication no in 00-hardening.conf @sshd_disable_password_auth
+      tags: sshd_disable_password_auth
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -678,12 +730,14 @@
   when: sshd_cfg['kbdinteractiveauthentication'] | default('') != 'no'
   block:
     - name: Remove conflicting KbdInteractiveAuthentication @sshd_disable_kbd_interactive
+      tags: sshd_disable_kbd_interactive
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*KbdInteractiveAuthentication\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set KbdInteractiveAuthentication no in 00-hardening.conf @sshd_disable_kbd_interactive
+      tags: sshd_disable_kbd_interactive
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -704,12 +758,14 @@
   when: sshd_cfg['hostkeyalgorithms'] | default('') != 'ssh-ed25519'
   block:
     - name: Remove conflicting HostKeyAlgorithms @sshd_hostkey_algorithms
+      tags: sshd_hostkey_algorithms
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*HostKeyAlgorithms\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set HostKeyAlgorithms in 00-hardening.conf @sshd_hostkey_algorithms
+      tags: sshd_hostkey_algorithms
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
@@ -732,12 +788,14 @@
   when: sshd_cfg['kexalgorithms'] | default('') != target_val
   block:
     - name: Remove conflicting KexAlgorithms @sshd_only_approved_kex
+      tags: sshd_only_approved_kex
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*KexAlgorithms\b
         state: absent
       loop: "{{ sshd_override_files }}"
     - name: Set KexAlgorithms in 00-hardening.conf @sshd_only_approved_kex
+      tags: sshd_only_approved_kex
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true

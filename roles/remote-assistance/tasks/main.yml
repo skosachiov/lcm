@@ -1,7 +1,9 @@
-- include_tasks: "{{ tasks_file }}"
+- name: Include remote assistance task files @include_remote_assistance_task_files
+  include_tasks: "{{ tasks_file }}"
   loop_control:
     loop_var: tasks_file
   with_fileglob:
     - main/*.yml
   tags:
     - always    
+    - include_remote_assistance_task_files

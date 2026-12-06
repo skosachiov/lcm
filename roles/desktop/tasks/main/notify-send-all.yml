@@ -2,6 +2,7 @@
   ignore_errors: true
   block:
     - name: Notify all users List @notify_all_users
+      tags: notify_all_users
       changed_when: false
       find:
         paths: /run/user/
@@ -9,6 +10,7 @@
         file_type: directory
       register: runuserdirs
     - name: Notify all users Send @notify_all_users
+      tags: notify_all_users
       changed_when: false
       failed_when: false
       command: >

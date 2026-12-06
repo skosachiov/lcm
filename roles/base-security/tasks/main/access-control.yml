@@ -3,6 +3,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set Access control table User @set_access_control_table
+      tags: set_access_control_table
       blockinfile:
         dest: /etc/security/access.conf
         marker_begin: BEGIN_GROUPS
@@ -18,6 +19,7 @@
         insertafter: #
       when: var_profile not in ["admin", "superadmin"]
     - name: Set Access control table Admin @set_access_control_table
+      tags: set_access_control_table
       blockinfile:
         dest: /etc/security/access.conf
         marker_begin: BEGIN_GROUPS

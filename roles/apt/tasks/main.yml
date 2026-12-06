@@ -1,9 +1,13 @@
-- include_tasks: roles/desktop/tasks/main/notify-send-all.yml
+- name: Include desktop notifications for apt @include_desktop_notifications_for_apt
+  tags: include_desktop_notifications_for_apt
+  include_tasks: roles/desktop/tasks/main/notify-send-all.yml
 
-- include_tasks: "{{ tasks_file }}"
+- name: Include apt task files @include_apt_task_files
+  include_tasks: "{{ tasks_file }}"
   loop_control:
     loop_var: tasks_file
   with_fileglob:
     - main/*.yml
   tags:
     - always    
+    - include_apt_task_files

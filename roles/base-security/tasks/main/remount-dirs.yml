@@ -2,6 +2,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Remount tmp and home with noexec Edit rc.local @remount_with_safe_options
+      tags: remount_with_safe_options
       blockinfile:
         dest: /etc/rc.local
         create: true

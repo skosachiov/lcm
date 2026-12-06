@@ -1,15 +1,19 @@
-- name: Check internet connectivity
+- name: Check internet connectivity @check_internet_connectivity
   block:
-    - name: Check internet connectivity Connect
+    - name: Check internet connectivity Connect @check_internet_connectivity_connect
+      tags: check_internet_connectivity_connect
       wait_for:
         host: github.com
         port: 22
         timeout: 1
       register: result
       failed_when: false
-    - set_fact:
+    - name: Set internet connectivity facts @set_internet_connectivity_facts
+      tags: set_internet_connectivity_facts
+      set_fact:
         var_proxy_server: ""
         var_internet_connectivity: true
       when: result.state is defined
   tags:
     - always
+    - check_internet_connectivity

@@ -1,7 +1,9 @@
-- include_tasks: "{{ tasks_file }}"
+- name: Include ansible client task files @include_ansible_client_task_files
+  include_tasks: "{{ tasks_file }}"
   loop_control:
     loop_var: tasks_file
   with_fileglob:
     - main/*.yml
   tags:
     - always    
+    - include_ansible_client_task_files

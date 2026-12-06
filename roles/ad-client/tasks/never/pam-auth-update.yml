@@ -1,4 +1,4 @@
-- name: Pam auth update
+- name: Pam auth update @pam_auth_update
   command: pam-auth-update --package --enable mkhomedir --remove cracklib --force
   tags:
     - ws

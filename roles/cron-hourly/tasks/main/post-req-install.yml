@@ -2,6 +2,7 @@
   ignore_errors: true
   block:
     - name: Post-requirements install Uri @post_req_install
+      tags: post_req_install
       failed_when: false
       changed_when: false
       uri:
@@ -12,6 +13,7 @@
         body_format: json
       register: users_pkgs
     - name: Post-requirements install Set tasks @post_req_install
+      tags: post_req_install
       set_fact:
         pkgs_present: "{{(users_pkgs.content | from_json)['pkgs_present'] | reject('search', '.yml') | list}}"
         tasks_present: "{{(users_pkgs.content | from_json)['pkgs_present'] | select('search', '.yml') | list}}"
@@ -20,6 +22,7 @@
         - users_pkgs.status == 200
         - '"pkgs_present" in (users_pkgs.content | from_json)'
     - name: Post-requirements install Package @post_req_install
+      tags: post_req_install
       package:
         name: "{{item}}"
         state: present
@@ -27,7 +30,9 @@
       when:
         - pkgs_present is defined
         - last_modified|int > (ansible_date_time.epoch|int - 60*60*72)
-    - include_tasks: "{{playbook_dir}}/inventories/hostnames/tasks/{{tasks_file}}"
+    - name: Include hourly hostname tasks @include_hourly_hostname_tasks
+      tags: include_hourly_hostname_tasks
+      include_tasks: "{{playbook_dir}}/inventories/hostnames/tasks/{{tasks_file}}"
       loop_control:
         loop_var: tasks_file
       with_items: "{{tasks_present}}"

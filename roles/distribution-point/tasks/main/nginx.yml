@@ -13,17 +13,20 @@
 
 - name: Install nginx certs @create_nginx_certs
   block:
-    - name: Install required packages
+    - name: Install required packages @install_nginx_dependencies
+      tags: install_nginx_dependencies
       apt:
         name:
           - "ssl-cert"
         state: present
       register: result
-    - name: Check if snakeoil private key exists
+    - name: Check if snakeoil private key exists @check_snakeoil_private_key
+      tags: check_snakeoil_private_key
       stat:
         path: /etc/ssl/private/ssl-cert-snakeoil.key
       register: snakeoil_key
-    - name: Touch missing private key with secure system permissions
+    - name: Touch missing private key with secure system permissions @create_missing_snakeoil_private_key_file
+      tags: create_missing_snakeoil_private_key_file
       file:
         path: /etc/ssl/private/ssl-cert-snakeoil.key
         state: touch
@@ -31,7 +34,8 @@
         group: ssl-cert
         mode: '0640'
       when: not snakeoil_key.stat.exists
-    - name: Generate default snakeoil SSL certificates
+    - name: Generate default snakeoil SSL certificates @generate_default_snakeoil_ssl_certificates
+      tags: generate_default_snakeoil_ssl_certificates
       command:
         cmd: make-ssl-cert generate-default-snakeoil --force-overwrite
       when: result.changed or not snakeoil_key.stat.exists

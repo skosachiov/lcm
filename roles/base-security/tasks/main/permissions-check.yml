@@ -2,12 +2,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Check file system devices permissions Find @check_fs_devices_permissions
+      tags: check_fs_devices_permissions
       shell: cat /proc/mounts | cut -f 1 -d " " | grep -v "\/fuse" | grep "\/dev\/" | sort -u
       failed_when: false
       check_mode: false
       register: result
       changed_when: false
     - name: Check file system devices permissions Check @check_fs_devices_permissions
+      tags: check_fs_devices_permissions
       check_mode: false
       failed_when: false
       file:
@@ -22,12 +24,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Check swap files permissions Find @check_swap_files_permissions
+      tags: check_swap_files_permissions
       shell: cat /proc/swaps | grep "\(partition\|file\)" | cut -f 1 -d " "
       failed_when: false
       check_mode: false
       register: result
       changed_when: false
     - name: Check swap files permissions Check @check_swap_files_permissions
+      tags: check_swap_files_permissions
       check_mode: false
       file:
         path: "{{item}}"
@@ -56,12 +60,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure permissions on /usr/share/zoneinfo Find @usr_share_zoneinfo_perm
+      tags: usr_share_zoneinfo_perm
       find:
         path: /usr/share/zoneinfo
         file_type: file
         # recurse: true
       register: result
     - name: Ensure permissions on /usr/share/zoneinfo @usr_share_zoneinfo_perm
+      tags: usr_share_zoneinfo_perm
       file:
         path: "{{item.path}}"
         mode: go-w
@@ -78,12 +84,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure permissions on /etc/audit Find @etc_audit_perm
+      tags: etc_audit_perm
       find:
         path: /etc/audit
         file_type: file
         recurse: true
       register: result
     - name: Ensure permissions on /etc/audit Chmod @etc_audit_perm
+      tags: etc_audit_perm
       file:
         path: "{{item.path}}"
         mode: u-x,g-wx,o-rwx
@@ -99,12 +107,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure permissions on /var/log/audit Find @var_log_audit_perm
+      tags: var_log_audit_perm
       find:
         path: /var/log/audit
         file_type: file
         recurse: true
       register: result
     - name: Ensure permissions on /var/log/audit Chmod @var_log_audit_perm
+      tags: var_log_audit_perm
       file:
         path: "{{item.path}}"
         mode: ug-x,o-rwx
@@ -120,6 +130,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure permissions on /var/log Find @var_log_perm
+      tags: var_log_perm
       find:
         paths: /var/log
         file_type: file
@@ -127,6 +138,7 @@
         recurse: true
       register: result
     - name: Ensure permissions on /var/log Check @var_log_perm
+      tags: var_log_perm
       file:
         path: "{{item.path}}"
         mode: o-wx
@@ -255,14 +267,17 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure cron and at permissions Absent /etc/at.deny @cron_and_at_permissions
+      tags: cron_and_at_permissions
       file:
         state: absent
         path: /etc/at.deny
     - name: Ensure cron and at permissions Absent /etc/cron.deny @cron_and_at_permissions
+      tags: cron_and_at_permissions
       file:
         state: absent
         path: /etc/cron.deny
     - name: Ensure cron and at permissions Empty /etc/at.allow @cron_and_at_permissions
+      tags: cron_and_at_permissions
       copy:
         content: ""
         dest: /etc/at.allow
@@ -270,6 +285,7 @@
         owner: root
         mode: 0600
     - name: Ensure cron and at permissions Empty /etc/cron.allow @cron_and_at_permissions
+      tags: cron_and_at_permissions
       copy:
         content: ""
         dest: /etc/cron.allow
@@ -369,6 +385,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set 0700 permissions on home Find @set_700_permissions_home
+      tags: set_700_permissions_home
       find:
         paths: /home/
         patterns: '*'
@@ -376,6 +393,7 @@
         recurse: no
       register: find_home
     - name: Set 0700 permissions on home Chmod @set_700_permissions_home
+      tags: set_700_permissions_home
       file:
         path: "{{item.path}}"
         mode: '0700'
@@ -433,12 +451,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Check dot files with write permission Find @check_dot_files_write_perm
+      tags: check_dot_files_write_perm
       shell: find /home/ -maxdepth 2 -type f -name ".*" -perm /go+w
       failed_when: false
       check_mode: false
       register: result
       changed_when: false
     - name: Check dot files with write permission Chmod @check_dot_files_write_perm
+      tags: check_dot_files_write_perm
       file:
         path: "{{item}}"
         mode: go-w
@@ -453,6 +473,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Check shadow group users Group file @check_shadow_group_users
+      tags: check_shadow_group_users
       failed_when: false
       check_mode: true
       lineinfile:
@@ -462,6 +483,7 @@
         line: shadow:x:42:ansible
         state: present
     - name: Check shadow group users Passwd file @check_shadow_group_users
+      tags: check_shadow_group_users
       failed_when: false
       check_mode: true
       lineinfile:
@@ -495,6 +517,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set rc.d permissions @set_rc_d_permissions
+      tags: set_rc_d_permissions
       find:
         paths: /etc
         patterns: "(rc[0-6S]|init)\\.d"
@@ -510,6 +533,7 @@
       with_items: "{{find_rc_d.files}}"
       tags:
         - reportable
+        - set_rc_d_permissions
   tags:
     - bl
     - ws

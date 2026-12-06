@@ -1,4 +1,4 @@
-- name: Set external repo Debian
+- name: Set external repo Debian @set_external_repo
   ignore_errors: true
   template:
     src: sources.list.{{ansible_lsb.codename}}.ext.j2

@@ -6,6 +6,7 @@
       - "libreoffice-impress.desktop"
   block:
     - name: Libreoffice nologo Find @libreoffice_nologo
+      tags: libreoffice_nologo
       find:
         file_type: any
         paths:
@@ -15,6 +16,7 @@
         recurse: true
       register: result
     - name: Libreoffice nologo Replace @libreoffice_nologo
+      tags: libreoffice_nologo
       replace:
         dest: "{{item.path}}"
         regexp:  '(Exec=libreoffice)\s*--(calc|writer|impress)'

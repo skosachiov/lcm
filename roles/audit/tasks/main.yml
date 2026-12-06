@@ -1,10 +1,14 @@
-- include_tasks: roles/desktop/tasks/main/notify-send-all.yml
+- name: Include desktop notifications for audit @include_desktop_notifications_for_audit
+  tags: include_desktop_notifications_for_audit
+  include_tasks: roles/desktop/tasks/main/notify-send-all.yml
 
-- include_tasks: "{{ tasks_file }}"
+- name: Include audit task files @include_audit_task_files
+  include_tasks: "{{ tasks_file }}"
   loop_control:
     loop_var: tasks_file
   with_fileglob:
     - main/*.yml
   tags:
     - always    
+    - include_audit_task_files
 

@@ -1,4 +1,6 @@
-- include_tasks: roles/desktop/tasks/main/notify-send-all.yml
+- name: Include desktop notifications for utmost report @include_desktop_notifications_for_utmost_report
+  tags: include_desktop_notifications_for_utmost_report
+  include_tasks: roles/desktop/tasks/main/notify-send-all.yml
 
 - name: Dump all play stats @dump_all_play_stats
   copy:

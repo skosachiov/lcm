@@ -1,10 +1,11 @@
-- name: Determine canonical sysctl drop-in file
+- name: Determine canonical sysctl drop-in file @determine_canonical_sysctl_drop_in_file
   set_fact:
     sysctl_canonical: "{{ var_sysctl_file | default('/etc/sysctl.d/99-hardening.conf') }}"
   tags:
     - always
+    - determine_canonical_sysctl_drop_in_file
 
-- name: Ensure /etc/sysctl.d directory exists
+- name: Ensure /etc/sysctl.d directory exists @ensure_sysctl_drop_in_directory
   file:
     path: /etc/sysctl.d
     state: directory
@@ -13,8 +14,9 @@
     mode: '0755'
   tags:
     - always
+    - ensure_sysctl_drop_in_directory
 
-- name: Find all drop-in files in /etc/sysctl.d
+- name: Find all drop-in files in /etc/sysctl.d @find_sysctl_drop_in_files
   find:
     paths: /etc/sysctl.d
     patterns: "*.conf"
@@ -22,23 +24,26 @@
   register: sysctl_other_dropins
   tags:
     - always
+    - find_sysctl_drop_in_files
 
-- name: Stat legacy /etc/sysctl.conf
+- name: Stat legacy /etc/sysctl.conf @stat_legacy_etc_sysctl_conf
   stat:
     path: /etc/sysctl.conf
   register: sysctl_legacy_stat
   tags:
     - always
+    - stat_legacy_etc_sysctl_conf
 
-- name: Build list of files that could override our canonical file
+- name: Build list of files that could override our canonical file @list_sysctl_override_files
   set_fact:
     sysctl_override_files: >-
       {{ (['/etc/sysctl.conf'] if sysctl_legacy_stat.stat.exists else [])
          + (sysctl_other_dropins.files | map(attribute='path') | list) }}
   tags:
     - always
+    - list_sysctl_override_files
 
-- name: Read active values for managed sysctl keys
+- name: Read active values for managed sysctl keys @read_active_values_for_managed_sysctl_keys
   command:
     argv:
       - sysctl
@@ -53,8 +58,9 @@
     label: "{{ item.key }}"
   tags:
     - always
+    - read_active_values_for_managed_sysctl_keys
 
-- name: Index active sysctl values by key
+- name: Index active sysctl values by key @index_active_sysctl_values_by_key
   set_fact:
     sysctl_active: >-
       {{
@@ -71,6 +77,7 @@
       }}
   tags:
     - always
+    - index_active_sysctl_values_by_key
 
 - name: Remove conflicting managed keys from override files @sysctl_hardening
   ignore_errors: "{{ ansible_check_mode }}"

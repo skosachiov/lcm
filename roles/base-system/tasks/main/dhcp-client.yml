@@ -11,11 +11,13 @@
 - name: Comment out manual dhclient settings @comment_out_manual_dhclient
   block:
     - name: Comment out manual dhclient settings Supersede @comment_out_manual_dhclient
+      tags: comment_out_manual_dhclient
       replace:
         dest: /etc/dhcp/dhclient.conf
         regexp: '^\s*supersede\s*domain-name'
         replace: '# supersede domain-name'
     - name: Comment out manual dhclient settings Prepend @comment_out_manual_dhclient
+      tags: comment_out_manual_dhclient
       replace:
         dest: /etc/dhcp/dhclient.conf
         regexp: '^\s*prepend\s*domain-name-servers'

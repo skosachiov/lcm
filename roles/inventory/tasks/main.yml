@@ -8,22 +8,26 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Monitor applications Append @monitor_applications
+      tags: monitor_applications
       changed_when: false
       failed_when: false
       shell: LANG=C.UTF-8 ps -o user= -p `pgrep {{item}}`
       register: result
       with_items: "{{var_monitored_apps}}"
     - name: Monitor applications Set default @monitor_applications
+      tags: monitor_applications
       changed_when: false
       set_fact:
         users_apps: {}
     - name: Monitor applications Set @monitor_applications
+      tags: monitor_applications
       changed_when: false
       set_fact:
         users_apps: "{{ users_apps | combine( { item.item: item.stdout_lines[0] } ) }}"
       when: item.stdout_lines[0] is defined
       with_items: "{{result.results}}"
     - name: Monitor applications Set to json @monitor_applications
+      tags: monitor_applications
       changed_when: false
       set_fact:
         users_apps_json: "{{users_apps|to_json}}"
@@ -35,16 +39,19 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Get boot parameters Efibootmgr @get_boot_parameters
+      tags: get_boot_parameters
       failed_when: false
       changed_when: false
       command: efibootmgr
       register: boot_efi
     - name: Get boot parameters Grub @get_boot_parameters
+      tags: get_boot_parameters
       failed_when: false
       changed_when: false
       shell: grep ^GRUB_DEFAULT /etc/default/grub | tr -d \'\"
       register: boot_grub
     - name: Get boot parameters Set @get_boot_parameters
+      tags: get_boot_parameters
       changed_when: false
       set_fact:
         boot_parameters:
@@ -58,6 +65,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name:  Print main ansible facts Mounts @basic_ansible_facts
+      tags: basic_ansible_facts
       changed_when: false
       failed_when: false
       set_fact:
@@ -66,24 +74,28 @@
       with_items: "{{ansible_mounts}}"
       when: item.mount == '/'
     - name: Print main ansible facts Ntfs @basic_ansible_facts
+      tags: basic_ansible_facts
       check_mode: no
       shell: LANG=C.UTF-8 lsblk -b -o fstype,size -x size | grep ntfs | tail -n 1 | awk '{print $2/1073741824}'
       register: ntfspart
       changed_when: false
       failed_when: false
     - name: Print main ansible facts Who @basic_ansible_facts
+      tags: basic_ansible_facts
       check_mode: no
       shell: 'LANG=C.UTF-8 who -q | tr "\n" " "'
       register: sessions
       changed_when: false
       failed_when: false
     - name: Print main ansible facts Uptime @basic_ansible_facts
+      tags: basic_ansible_facts
       check_mode: no
       shell: 'LANG=C.UTF-8 uptime'
       register: load_average
       changed_when: false
       failed_when: false
     - name: Monitor applications Debug @monitor_applications
+      tags: monitor_applications
       changed_when: false
       set_fact:
         basic_ansible_facts:
@@ -112,6 +124,7 @@
           product_uuid: "{{ansible_product_uuid}}"
           load_average: "{{load_average.stdout_lines[0]}}"
     - name: Print main ansible facts @basic_ansible_facts
+      tags: basic_ansible_facts
       changed_when: false
       failed_when: false
       command: 'logger "basic_ansible_facts: {{basic_ansible_facts}}"'
@@ -123,16 +136,19 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Get sensors info Lm-sensors present @get_sensors_info
+      tags: get_sensors_info
       package:
         name: lm-sensors
         state: present
       when: ansible_pkg_mgr == 'apt'
     - name: Get sensors info Lm-sensors present rpm @get_sensors_info
+      tags: get_sensors_info
       package:
         name: lm_sensors
         state: present
       when: ansible_pkg_mgr == 'dnf'
     - name: Get sensors info Smartmontools present @get_sensors_info
+      tags: get_sensors_info
       package:
         name: smartmontools
         state: present
@@ -141,18 +157,24 @@
       delay: 30
       retries: 5
     - name: Get sensors info Sensors @get_sensors_info
+      tags: get_sensors_info
       shell: "sensors"
       register: items
       changed_when: false
       failed_when: no
-    - debug:
+    - name: Print sensor readings @print_sensor_readings
+      tags: print_sensor_readings
+      debug:
         msg: "{{items}}"
     - name: Get sensors info Smartctl @get_sensors_info
+      tags: get_sensors_info
       shell: "smartctl -a $(df -hT -x cifs | grep /$ | awk '{print $1}')"
       register: items
       changed_when: false
       failed_when: no
-    - debug:
+    - name: Print SMART device information @print_smart_device_information
+      tags: print_smart_device_information
+      debug:
         msg: "{{items}}"
   tags:
     - ws
@@ -162,15 +184,18 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Get system load average Sysstat present @get_load_average
+      tags: get_load_average
       package:
         name: sysstat
         state: present
     - name: Get system load average Service @get_load_average
+      tags: get_load_average
       service:
         name: sysstat
         enabled: true
         state: started
     - name: Get system load average Lineinfile @get_load_average
+      tags: get_load_average
       lineinfile:
         dest: /etc/default/sysstat
         state: present
@@ -179,11 +204,14 @@
       notify: Sysstat restarted
       when: ansible_pkg_mgr == 'apt'
     - name: Get sysstat info @get_load_average
+      tags: get_load_average
       shell: "sar -q"
       register: items
       changed_when: false
       failed_when: false
-    - debug:
+    - name: Print system load averages @print_system_load_averages
+      tags: print_system_load_averages
+      debug:
         msg: "{{items}}"
   tags:
     - ws
@@ -193,30 +221,35 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Print mandatory access facts Get @basic_security_facts
+      tags: basic_security_facts
       changed_when: false
       failed_when: false
       check_mode: no
       shell: cat /proc/cmdline
       register: result_proc_cmdline
     - name: Print mandatory access facts Get @basic_security_facts
+      tags: basic_security_facts
       changed_when: false
       failed_when: false
       check_mode: no
       shell: LANG=C.UTF-8 sestatus
       register: result_sestatus
     - name: Print mandatory access facts Set @basic_security_facts
+      tags: basic_security_facts
       set_fact:
         result_ma:  false
         result_mcs: false
         result_mls: false
         result_ima: "{{ result_proc_cmdline.stdout_lines | regex_search('ima=[a-z]+') }}"
     - name: Print mandatory access facts Set @basic_security_facts
+      tags: basic_security_facts
       set_fact:
         result_ma:  "{{ result_sestatus.stdout_lines | regex_search('SELinux status:\\s[a-z]+') }}"
         result_mcs: "{{ result_sestatus.stdout_lines | regex_search('Current mode:\\s[a-z]+') }}"
         result_mls: "{{ result_sestatus.stdout_lines | regex_search('Policy MLS status:\\s[a-z]+') }}"
       when: result_sestatus.rc == 0
     - name: Print host flags Vars @basic_security_facts
+      tags: basic_security_facts
       set_fact:
         result_flags: >
           {{ 'ma' if var_mandatory_access else '' }}
@@ -236,6 +269,7 @@
           {{ 'kd' if var_preffered_desktop == 'kde' else '' }}
           {{ 'uf' if var_preferred_dlp == 'usbguard' else '' }}
     - name: Print main ansible facts @basic_security_facts
+      tags: basic_security_facts
       changed_when: false
       set_fact:
         basic_security_facts:
@@ -248,11 +282,13 @@
           fapolicyd: "{{var_fapolicyd_active if var_fapolicyd_active is defined else false }}"
           host_flags: "{{result_flags.split() | join(':')}}"
     - name: Print main ansible facts @basic_security_facts
+      tags: basic_security_facts
       changed_when: false
       ignore_errors: true
       command: 'logger "basic_security_facts: {{basic_security_facts}}"'
   rescue:
-    - name: Print basic security facts Failed
+    - name: Print basic security facts Failed @print_basic_security_facts_failed
+      tags: print_basic_security_facts_failed
       debug:
         msg: "Print basic security facts failed"
   tags:
@@ -263,19 +299,23 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Packages full inventory Facts @monitored_packages
+      tags: monitored_packages
       package_facts:
         manager: auto
     - name: Packages full inventory Set @monitored_packages
+      tags: monitored_packages
       changed_when: false
       set_fact:
         monitored_pkgs: {}
     - name: Packages full inventory Set @monitored_packages
+      tags: monitored_packages
       changed_when: false
       set_fact:
         monitored_pkgs: "{{ monitored_pkgs | combine( { item: ansible_facts.packages[item][0] } )}}"
       when: ansible_facts.packages[item] is defined
       with_items: "{{var_monitored_pkgs}}"
     - name: Packages full inventory Syslogger @monitored_packages
+      tags: monitored_packages
       changed_when: false
       ignore_errors: true
       command: 'logger "ansible_facts_packages: {{monitored_pkgs}}"'
@@ -287,26 +327,31 @@
   ignore_errors: true
   block:
     - name: Locally installed packages Present @locally_installed_packages
+      tags: locally_installed_packages
       package:
         name: aptitude
         state: present
     - name: Locally installed packages Aptitude @locally_installed_packages
+      tags: locally_installed_packages
       changed_when: false
       command: aptitude search ~o -F %p
       register: result
     - name: Locally installed packages Set @monitored_packages
+      tags: monitored_packages
       changed_when: false
       set_fact:
          locally_installed_packages: "{{ locally_installed_packages|default([]) + [item] }}"
       when: result.stdout_lines|length > 0
       with_items: "{{result.stdout_lines}}"
     - name: Locally installed packages Set @monitored_packages
+      tags: monitored_packages
       changed_when: false
       set_fact:
         locally_installed:
           packages: "{{locally_installed_packages}}"
       when: locally_installed_packages is defined
     - name: Locally installed packages Syslogger @monitored_packages
+      tags: monitored_packages
       changed_when: false
       command: 'logger "locally_installed: {{locally_installed}}"'
       when: locally_installed is defined
@@ -319,26 +364,32 @@
   ignore_errors: true
   block:
     - name: Log on efi partition Stat @log_on_efi_partition
+      tags: log_on_efi_partition
       stat:
         path: /sys/firmware/efi
       register: result
     - name: Log on efi partition Get loaders @log_on_efi_partition
+      tags: log_on_efi_partition
       changed_when: false
       shell: find /boot/efi/ -name "*.efi" -exec grep -aHoP "\(,?gpt[0-9]\)(\/[a-z]+)+" {} \;
       register: grep_gpt_efi
     - name: Log on efi partition Get efibootmgr @log_on_efi_partition
+      tags: log_on_efi_partition
       changed_when: false
       command: efibootmgr -v
       register: efibootmgr_verbose
     - name: Log on efi partition Get grub.cfg @log_on_efi_partition
+      tags: log_on_efi_partition
       changed_when: false
       command: cat /boot/grub/grub.cfg
       register: file_grub_cfg
     - name: Log on efi partition Combine @log_on_efi_partition
+      tags: log_on_efi_partition
       set_fact:
         ansible_facts_enriched:  "{{ ansible_facts \
           | combine({'grep_gpt_efi': grep_gpt_efi}, {'efibootmgr_verbose': efibootmgr_verbose}, {'file_grub_cfg': file_grub_cfg.stdout_lines}) }}"
     - name: Log on efi partition Copy @log_on_efi_partition
+      tags: log_on_efi_partition
       changed_when: false
       copy:
         dest: /boot/efi/EFI/ansible_facts.json

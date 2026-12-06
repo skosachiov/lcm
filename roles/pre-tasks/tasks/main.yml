@@ -1,6 +1,6 @@
 # Container detection
 
-- name: Get default IPv4 address @default
+- name: Get default IPv4 address @get_default_ipv4_address
   ansible.builtin.set_fact:
     _host_ipv4: >-
       {{
@@ -9,12 +9,15 @@
         .get('address', '')
         | default('', true)
       }}
-  tags: always
+  tags:
+    - always
+    - get_default_ipv4_address
 
-- name: Detect container and set dummy IPv4 @default
+- name: Detect container and set dummy IPv4 @detect_container_and_set_dummy_ipv4
   when: _host_ipv4 | length == 0
   block:
-    - name: Check container markers @default
+    - name: Check container markers @check_container_markers
+      tags: check_container_markers
       ansible.builtin.stat:
         path: "{{ item }}"
       loop:
@@ -22,7 +25,8 @@
         - /run/.containerenv
       register: _ctr_markers
 
-    - name: Set dummy IPv4 for container @default
+    - name: Set dummy IPv4 for container @set_dummy_ipv4_for_container
+      tags: set_dummy_ipv4_for_container
       ansible.builtin.set_fact:
         _host_ipv4: "127.0.0.1"
       when: >-
@@ -31,23 +35,29 @@
         | selectattr('stat.exists', 'equalto', true)
         | list
         | length > 0
-  tags: always
+  tags:
+    - always
+    - detect_container_and_set_dummy_ipv4
 
-- name: Verify IPv4 address @default
+- name: Verify IPv4 address @verify_ipv4_address
   ansible.builtin.assert:
     that:
       - _host_ipv4 | length > 0
     fail_msg: "Could not determine default IPv4 address"
-  tags: always
+  tags:
+    - always
+    - verify_ipv4_address
 
-- name: Print default private IPv4 address @default
+- name: Print default private IPv4 address @print_default_private_ipv4_address
   ansible.builtin.debug:
     msg: "Private IP: {{ _host_ipv4 }}"
-  tags: always
+  tags:
+    - always
+    - print_default_private_ipv4_address
 
 # Discover subnet configurations
 
-- name: Find subnet var files @default
+- name: Find subnet var files @find_subnet_var_files
   ansible.builtin.find:
     paths: "{{ playbook_dir }}/inventories/subnets"
     patterns: "main.yml"
@@ -56,15 +66,19 @@
   register: _subnet_files
   delegate_to: localhost
   run_once: true
-  tags: always
+  tags:
+    - always
+    - find_subnet_var_files
 
-- name: Initialize subnet map @default
+- name: Initialize subnet map @initialize_subnet_map
   ansible.builtin.set_fact:
     var_subnets_by_name: {}
   run_once: true
-  tags: always
+  tags:
+    - always
+    - initialize_subnet_map
 
-- name: Build subnet map @default
+- name: Build subnet map @build_subnet_map
   ansible.builtin.set_fact:
     var_subnets_by_name: >-
       {{
@@ -83,76 +97,98 @@
     label: "{{ item.path }}"
   when: (item.path | dirname | basename) == 'vars'
   run_once: true
-  tags: always
+  tags:
+    - always
+    - build_subnet_map
 
-- name: Verify subnet configurations @default
+- name: Verify subnet configurations @verify_subnet_configurations
   ansible.builtin.assert:
     that:
       - var_subnets_by_name | length > 0
     fail_msg: "No subnet configurations found in inventories/subnets"
   run_once: true
-  tags: always
+  tags:
+    - always
+    - verify_subnet_configurations
 
 # Match subnet by IPv4
 
-- name: Initialize subnet matches @default
+- name: Initialize subnet matches @initialize_subnet_matches
   ansible.builtin.set_fact:
     _matched_subnets: []
-  tags: always
+  tags:
+    - always
+    - initialize_subnet_matches
 
-- name: Find matching subnet @default
+- name: Find matching subnet @find_matching_subnet
   ansible.builtin.set_fact:
     _matched_subnets: "{{ _matched_subnets + [item.0.key] }}"
   loop: "{{ var_subnets_by_name | dict2items | subelements('value') }}"
   loop_control:
     label: "{{ item.0.key }}: {{ item.1 }}"
   when: _host_ipv4 is ansible.utils.in_network(item.1)
-  tags: always
+  tags:
+    - always
+    - find_matching_subnet
 
-- name: Verify unique subnet match @default
+- name: Verify unique subnet match @verify_unique_subnet_match
   ansible.builtin.assert:
     that:
       - (_matched_subnets | unique | list | length) == 1
     fail_msg: >-
       Expected exactly one subnet for IP {{ _host_ipv4 }}.
       Matches: {{ _matched_subnets | unique | list }}
-  tags: always
+  tags:
+    - always
+    - verify_unique_subnet_match
 
-- name: Set subnet name @default
+- name: Set subnet name @set_subnet_name
   ansible.builtin.set_fact:
     var_subnet: "{{ _matched_subnets | unique | first }}"
-  tags: always
+  tags:
+    - always
+    - set_subnet_name
 
-- name: Print detected subnet @default
+- name: Print detected subnet @print_detected_subnet
   ansible.builtin.debug:
     msg: "Detected subnet: {{ var_subnet }} (IP: {{ _host_ipv4 }})"
-  tags: always
+  tags:
+    - always
+    - print_detected_subnet
 
 # Include vars
 
-- name: Include all vars @default
+- name: Include all vars @include_all_vars
   include_vars:
     dir: "{{playbook_dir}}/inventories/all/vars"
-  tags: always
+  tags:
+    - always
+    - include_all_vars
 
-- name: Include subnet vars @default
+- name: Include subnet vars @include_subnet_main_vars
   include_vars:
     file: "{{playbook_dir}}/inventories/subnets/{{var_subnet}}/vars/main.yml"
-  tags: always
+  tags:
+    - always
+    - include_subnet_main_vars
 
 # Get time starttransfer
 
-- name: Get curl time starttransfer @default
-  tags: always
+- name: Get curl time starttransfer @get_curl_time_starttransfer
+  tags:
+    - always
+    - get_curl_time_starttransfer
   block:
-    - name: Get curl time starttransfer Shell @default
+    - name: Get curl time starttransfer Shell @get_curl_time_starttransfer_shell
+      tags: get_curl_time_starttransfer_shell
       ansible.builtin.command:
         argv: [curl, -sS, -o, /dev/null, -w, "%{time_starttransfer}", --max-time, "10", "https://{{ var_ansible_fqdn }}"]
       environment: { LANG: C.UTF-8 }
       register: result
       changed_when: false
       failed_when: false
-    - name: Get curl time starttransfer Set @default
+    - name: Get curl time starttransfer Set @get_curl_time_starttransfer_set
+      tags: get_curl_time_starttransfer_set
       ansible.builtin.set_fact:
         var_time_starttransfer: >-
           {{ 0.1 if result is skipped else
@@ -160,40 +196,47 @@
              or (result.stdout | default('', true) | trim) is not match('^[0-9]+([.][0-9]+)?$')
              or (result.stdout | default('', true) | trim | float) == 0.0
              else (result.stdout | trim | float) }}
-    - name: Fail on curl error @default
+    - name: Fail on curl error @fail_on_curl_error
+      tags: fail_on_curl_error
       ansible.builtin.fail:
         msg: "curl failed for https://{{ var_ansible_fqdn }} (rc={{ result.rc | default('?') }}): {{ result.stderr | default('') | trim or 'no stderr' }}"
       when: (result.rc | default(0) | int) != 0
   rescue:
-    - name: Get curl time starttransfer Rescue @default
+    - name: Get curl time starttransfer Rescue @get_curl_time_starttransfer_rescue
+      tags: get_curl_time_starttransfer_rescue
       ansible.builtin.set_fact:
         var_time_starttransfer: 0.100000
 
 # Do not continue if server load is high
 
-- name: Do not continue if server load is high @default
+- name: Do not continue if server load is high @do_not_continue_if_server_load_is_high
   failed_when: true
   command: 'logger "do not continue if server load is high"'
   when: var_time_starttransfer|float > 2.500000
-  tags: always
+  tags:
+    - always
+    - do_not_continue_if_server_load_is_high
 
 # Get ou
 
-- name: Get ou @default
+- name: Get ou @get_ou
   block:
-    - name: Get ou Sssd status @default
+    - name: Get ou Sssd status @get_ou_sssd_status
+      tags: get_ou_sssd_status
       changed_when: false
       ansible.builtin.shell: yes no | LANG=C.UTF8 /usr/sbin/sssctl domain-status {{ var_local_domain }}
       register: sssctl_status
       failed_when: false
 
-    - name: Get ou Kinit @default
+    - name: Get ou Kinit @get_ou_kinit
+      tags: get_ou_kinit
       changed_when: false
       ansible.builtin.command:
         argv: [kinit, -kt, /etc/krb5.keytab, "{{ ansible_facts.nodename.split('.')[0] | upper }}$@{{ var_default_realm }}"]
       failed_when: false
 
-    - name: Get ou AD global catalog
+    - name: Get ou AD global catalog @get_ou_ad_global_catalog
+      tags: get_ou_ad_global_catalog
       changed_when: false
       ansible.builtin.shell: >-
         yes no | LANG=C.UTF8 /usr/sbin/sssctl domain-status {{ var_local_domain }}
@@ -201,7 +244,8 @@
       register: global_ad_catalog
       failed_when: false
 
-    - name: Assert AD global catalog found @default
+    - name: Assert AD global catalog found @assert_ad_global_catalog_found
+      tags: assert_ad_global_catalog_found
       ansible.builtin.assert:
         that:
           - global_ad_catalog.stdout_lines | default([]) | length > 0
@@ -212,7 +256,8 @@
           stdout={{ global_ad_catalog.stdout | default('') | to_json }}
         quiet: true
 
-    - name: Get ou Ldapsearch ou @default
+    - name: Get ou Ldapsearch ou @get_ou_ldapsearch_ou
+      tags: get_ou_ldapsearch_ou
       changed_when: false
       ansible.builtin.shell: >-
         ldapsearch -o ldif-wrap=no -LLL -Y GSSAPI
@@ -225,7 +270,8 @@
       register: ldap_search_ou_dn
       failed_when: false
 
-    - name: Assert OU DN found @default
+    - name: Assert OU DN found @assert_ou_dn_found
+      tags: assert_ou_dn_found
       ansible.builtin.assert:
         that:
           - ldap_search_ou_dn.stdout_lines | default([]) | length > 0
@@ -237,7 +283,8 @@
           stderr={{ ldap_search_ou_dn.stderr | default('') | to_json }}
         quiet: true
 
-    - name: Get ou Ldapsearch guid @default
+    - name: Get ou Ldapsearch guid @get_ou_ldapsearch_guid
+      tags: get_ou_ldapsearch_guid
       changed_when: false
       ansible.builtin.shell: >-
         ldapsearch -o ldif-wrap=no -LLL -Y GSSAPI
@@ -248,7 +295,8 @@
       register: ldap_search_ou_guid
       failed_when: false
 
-    - name: Assert objectGUID found @default
+    - name: Assert objectGUID found @assert_objectguid_found
+      tags: assert_objectguid_found
       ansible.builtin.assert:
         that:
           - ldap_search_ou_guid.stdout_lines | default([]) | length > 0
@@ -261,7 +309,8 @@
           stderr={{ ldap_search_ou_guid.stderr | default('') | to_json }}
         quiet: true
 
-    - name: Get ou Python uuid @default
+    - name: Get ou Python uuid @get_ou_python_uuid
+      tags: get_ou_python_uuid
       changed_when: false
       ansible.builtin.command: /usr/bin/python3
       args:
@@ -272,7 +321,8 @@
       register: python_ou_guid
       failed_when: false
 
-    - name: Assert UUID parsed @default
+    - name: Assert UUID parsed @assert_uuid_parsed
+      tags: assert_uuid_parsed
       ansible.builtin.assert:
         that:
           - python_ou_guid.rc | default(1) | int == 0
@@ -284,92 +334,113 @@
           stderr={{ python_ou_guid.stderr | default('') | to_json }}
         quiet: true
 
-    - name: Get ou Set fact @default
+    - name: Get ou Set fact @get_ou_set_fact
+      tags: get_ou_set_fact
       ansible.builtin.set_fact:
         var_ou_dn: "{{ ldap_search_ou_dn.stdout_lines[0] | trim }}"
         var_ou_guid: "{{ python_ou_guid.stdout_lines[0] | trim }}"
   rescue:
-    - name: Get ou Failed to get ou @default
+    - name: Get ou Failed to get ou @get_ou_failed_to_get_ou
+      tags: get_ou_failed_to_get_ou
       ansible.builtin.debug:
         msg: >-
           Failed to get OU for {{ ansible_facts.nodename }} ({{ var_installation_type }}).
           Continuing without var_ou_dn / var_ou_guid.
   when: var_installation_type == 'workstation'
-  tags: always
+  tags:
+    - always
+    - get_ou
 
-- name: Include ou vars @default
+- name: Include ou vars @include_ou_vars
   block:
-    - name: Include ou vars @default
+    - name: Include ou vars @load_ou_vars_directory
+      tags: load_ou_vars_directory
       include_vars:
         file: "{{ item }}"
       loop: "{{ query('fileglob', playbook_dir ~ '/inventories/ou/' ~ var_ou_guid ~ '/vars/*.yml') | sort }}"
       loop_control:
         label: "{{ item | basename }}"
   rescue:
-    - name: Include ou vars Failed @default
+    - name: Include ou vars Failed @include_ou_vars_failed
+      tags: include_ou_vars_failed
       debug:
         msg: "Failed to get ou inventory folder"
   when: var_ou_guid is defined
-  tags: always
+  tags:
+    - always
+    - include_ou_vars
 
-- name: Include distribution vars @default
+- name: Include distribution vars @include_distribution_vars
   include_vars:
     file: "{{ item }}"
   loop: "{{ query('fileglob', playbook_dir ~ '/inventories/distribution/' ~ ansible_distribution ~ '/' ~ ansible_distribution_major_version ~ '/vars/*.yml') | sort }}"
   loop_control:
     label: "{{ item | basename }}"
-  tags: always
+  tags:
+    - always
+    - include_distribution_vars
 
-- name: Include branch vars @default
+- name: Include branch vars @include_branch_vars
   include_vars:
     file: "{{ item }}"
   loop: "{{ query('fileglob', playbook_dir ~ '/inventories/branches/' ~ (var_company | lower) ~ '/vars/*.yml') | sort }}"
   loop_control:
     label: "{{ item | basename }}"
   when: var_company | default('') | length > 0
-  tags: always
+  tags:
+    - always
+    - include_branch_vars
 
-- name: Include subnet vars @default
+- name: Include subnet vars @include_subnet_var_files
   include_vars:
     file: "{{ item }}"
   loop: "{{ query('fileglob', playbook_dir ~ '/inventories/subnets/' ~ var_subnet ~ '/vars/*.yml') | sort }}"
   loop_control:
     label: "{{ item | basename }}"
   when: var_subnet | default('') | length > 0
-  tags: always
+  tags:
+    - always
+    - include_subnet_var_files
 
-- name: Include domain vars @default
+- name: Include domain vars @include_domain_vars
   include_vars:
     file: "{{ item }}"
   loop: "{{ query('fileglob', playbook_dir ~ '/inventories/domains/' ~ (var_local_domain | lower) ~ '/vars/*.yml') | sort }}"
   loop_control:
     label: "{{ item | basename }}"
   when: var_local_domain | default('') | length > 0
-  tags: always
+  tags:
+    - always
+    - include_domain_vars
 
-- name: Include env vars @default
+- name: Include env vars @include_env_vars
   include_vars:
     file: "{{ item }}"
   loop: "{{ query('fileglob', playbook_dir ~ '/inventories/env/' ~ var_env ~ '/vars/*.yml') | sort }}"
   loop_control:
     label: "{{ item | basename }}"
   when: var_env | default('') | length > 0
-  tags: always
+  tags:
+    - always
+    - include_env_vars
 
-- name: Include device vars @default
+- name: Include device vars @include_device_vars
   include_vars:
     file: "{{ item }}"
   loop: "{{ query('fileglob', playbook_dir ~ '/inventories/devices/' ~ var_device ~ '/vars/*.yml') | sort }}"
   loop_control:
     label: "{{ item | basename }}"
   when: var_device | default('') | length > 0
-  tags: always
+  tags:
+    - always
+    - include_device_vars
 
 # Check Intranet/Internet environment
 
-- name: Get ansible server IP @default
+- name: Get ansible server IP @get_ansible_server_ip
   block:
-    - name: Get ansible server IP @default
+    - name: Get ansible server IP @probe_ansible_server
+      tags: probe_ansible_server
       wait_for:
         port: 443
         host: "{{var_ansible_fqdn}}"
@@ -377,14 +448,18 @@
       register: result
       ignore_errors: true
       changed_when: false
-    - name: Get ansible server IP @default
+    - name: Get ansible server IP @set_internal_ansible_connectivity
+      tags: set_internal_ansible_connectivity
       set_fact:
         var_internal_ansible_ip: "{{ result is succeeded and result is not skipped }}"
-  tags: always
+  tags:
+    - always
+    - get_ansible_server_ip
 
-- name: Get external ansible server IP @default
+- name: Get external ansible server IP @get_external_ansible_server_ip
   block:
-    - name: Get external ansible server IP @default
+    - name: Get external ansible server IP @probe_external_ansible_server
+      tags: probe_external_ansible_server
       wait_for:
         port: 443
         host: "{{var_external_ansible_fqdn}}"
@@ -392,56 +467,72 @@
       register: result
       ignore_errors: true
       changed_when: false
-    - name: Get external ansible server IP @default
+    - name: Get external ansible server IP @set_external_ansible_connectivity
+      tags: set_external_ansible_connectivity
       set_fact:
         var_external_ansible_ip: "{{ result is succeeded and result is not skipped }}"
-  tags: always
+  tags:
+    - always
+    - get_external_ansible_server_ip
 
-- name: Include profile vars @default
+- name: Include profile vars @include_profile_vars
   include_vars:
     dir: "{{playbook_dir}}/inventories/profiles/{{var_profile}}/vars"
-  tags: always
+  tags:
+    - always
+    - include_profile_vars
 
 # Copy server cert
 
-- name: Copy server certs @default
+- name: Copy server certs @copy_server_certs
   copy:
     src: "{{item}}"
     dest: /usr/local/share/ca-certificates/
     mode: go+r
   with_fileglob:
     - "{{playbook_dir}}/{{var_certs_dir}}/https-cert.crt"
-  tags: always
+  tags:
+    - always
+    - copy_server_certs
 
-- name: Copy ca certs and script Update @default
+- name: Copy ca certs and script Update @copy_ca_certs_and_script_update
   command: "{{'update-ca-certificates' if ansible_pkg_mgr == 'apt' else 'update-ca-trust'}}"
   changed_when: false
-  tags: always
+  tags:
+    - always
+    - copy_ca_certs_and_script_update
 
 - name: Copy skip check cert conf @copy_skip_check_cert_conf
   copy:
     src: "{{playbook_dir}}/roles/pre-tasks/files/nocheckcert.conf"
     dest: /etc/apt/apt.conf.d/nocheckcert.conf
   when: ansible_pkg_mgr == 'apt'
-  tags: always
+  tags:
+    - always
+    - copy_skip_check_cert_conf
 
 # Check grub nondefault
 
-- name: Grub efi reinstall Check grub default @default
+- name: Grub efi reinstall Check grub default @grub_efi_reinstall_check_grub_default
   check_mode: true
   lineinfile:
     path: /etc/default/grub
     regexp: ^GRUB_DEFAULT=[^0]
     state: absent
   register: grub_nondefault
-  tags: always
+  tags:
+    - always
+    - grub_efi_reinstall_check_grub_default
 
 # Build merged APT package lists
 
-- name: Build merged APT package lists @default
-  tags: always
+- name: Build merged APT package lists @build_merged_apt_package_lists
+  tags:
+    - always
+    - build_merged_apt_package_lists
   block:
-    - name: Define APT inventory levels @default
+    - name: Define APT inventory levels @define_apt_inventory_levels
+      tags: define_apt_inventory_levels
       ansible.builtin.set_fact:
         _apt_levels:
           - name: all
@@ -462,7 +553,8 @@
             paths:
               - "distribution/{{ ansible_facts['distribution'] }}/{{ ansible_facts['distribution_major_version'] }}"
 
-    - name: Generate ordered APT rule sources @default
+    - name: Generate ordered APT rule sources @generate_ordered_apt_rule_sources
+      tags: generate_ordered_apt_rule_sources
       ansible.builtin.set_fact:
         _apt_sources: >-
           {%- set ns = namespace(sources=[]) -%}
@@ -475,13 +567,15 @@
           {%- endfor -%}
           {{ ns.sources }}
 
-    - name: Initialize APT entries per state @default
+    - name: Initialize APT entries per state @initialize_apt_entries_per_state
+      tags: initialize_apt_entries_per_state
       ansible.builtin.set_fact:
         _apt_entries_by_state:
           present: []
           absent: []
 
-    - name: Collect APT entries per state @default
+    - name: Collect APT entries per state @collect_apt_entries_per_state
+      tags: collect_apt_entries_per_state
       ansible.builtin.set_fact:
         _apt_entries_by_state: "{{ _apt_entries_by_state | combine({item.state: _apt_entries_by_state[item.state] + _entries}) }}"
       vars:
@@ -499,7 +593,8 @@
         label: "{{ item.level }}: {{ item.path }}/{{ item.state }}.list"
       when: query('ansible.builtin.fileglob', _apt_file) | length > 0
 
-    - name: Export final APT package lists @default
+    - name: Export final APT package lists @export_final_apt_package_lists
+      tags: export_final_apt_package_lists
       ansible.builtin.set_fact:
         var_apt_present: "{{ _apt_entries_by_state.present | unique | sort }}"
         var_apt_absent: "{{ _apt_entries_by_state.absent | unique | sort }}"

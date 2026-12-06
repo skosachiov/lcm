@@ -20,10 +20,12 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ansible cfg is present Folder @ansible_cfg_is_present
+      tags: ansible_cfg_is_present
       file:
         path: /etc/ansible
         state: directory
     - name: Ansible cfg is present File @ansible_cfg_is_present
+      tags: ansible_cfg_is_present
       file:
         path: /etc/ansible/ansible.cfg
         state: touch
@@ -31,6 +33,7 @@
         access_time: preserve
       register: result
     - name: Ansible cfg is present Defaults @ansible_cfg_is_present
+      tags: ansible_cfg_is_present
       lineinfile:
         dest: /etc/ansible/ansible.cfg
         line: "[defaults]"
@@ -43,6 +46,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Configure ansible environment Timeout @config_ansible_environment
+      tags: config_ansible_environment
       lineinfile:
         dest: /etc/ansible/ansible.cfg
         state: present
@@ -50,6 +54,7 @@
         line: gather_timeout = 60
         insertafter: \[defaults\]
     - name: Configure ansible environment Log_path @config_ansible_environment
+      tags: config_ansible_environment
       lineinfile:
         dest: /etc/ansible/ansible.cfg
         state: present
@@ -57,6 +62,7 @@
         line: log_path = /var/log/ansible.log
         insertafter: \[defaults\]
     - name: Configure ansible environment Logrotate @config_ansible_environment
+      tags: config_ansible_environment
       copy:
         dest: /etc/logrotate.d/ansible
         mode: a+r
@@ -78,12 +84,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Configure ansible stdout @config_ansible_stdout
+      tags: config_ansible_stdout
       lineinfile:
         dest: /etc/ansible/ansible.cfg
         regexp: ^#?\s*display_skipped_hosts.*
         line: display_skipped_hosts = False
         insertafter: \[defaults\]
     - name: Configure ansible stdout @config_ansible_stdout
+      tags: config_ansible_stdout
       lineinfile:
         dest: /etc/ansible/ansible.cfg
         regexp: ^#?\s*display_ok_hosts.*

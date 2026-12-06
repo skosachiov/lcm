@@ -2,6 +2,7 @@
   ignore_errors: "{{ ansible_check_mode }}"
   block:
     - name: Ensure limits.d directory exists @disable_users_coredumps
+      tags: disable_users_coredumps
       ansible.builtin.file:
         path: /etc/security/limits.d
         state: directory
@@ -9,6 +10,7 @@
         group: root
         mode: '0755'
     - name: Deploy core dump limit drop-in @disable_users_coredumps
+      tags: disable_users_coredumps
       ansible.builtin.copy:
         dest: /etc/security/limits.d/90-disable-core-dumps.conf
         owner: root

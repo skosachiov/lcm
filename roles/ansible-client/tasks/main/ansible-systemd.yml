@@ -12,6 +12,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ansible pull systemd service Copy @ansible_pull_systemd_service
+      tags: ansible_pull_systemd_service
       template:
         src: "{{item}}.j2"
         dest: "/etc/systemd/system/{{item}}"
@@ -20,11 +21,13 @@
         - ansible-pull.service
         - ansible-pull.timer
     - name: Ansible pull systemd service Service @ansible_pull_systemd_service
+      tags: ansible_pull_systemd_service
       systemd:
         name: ansible-pull
         daemon_reload: true
         enabled: no
     - name: Ansible pull systemd service Timer @ansible_pull_systemd_service
+      tags: ansible_pull_systemd_service
       systemd:
         name: ansible-pull.timer
         state: started

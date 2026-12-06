@@ -12,6 +12,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Cron ansible pull Package present @cron_ansible_pull
+      tags: cron_ansible_pull
       package:
         name: ansible
         state: present
@@ -39,6 +40,7 @@
       notify: Cron restarted
       tags:
         - reportable
+        - cron_ansible_pull
   tags:
     - bl
     - ws

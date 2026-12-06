@@ -2,9 +2,11 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Add favorite-apps Add quotes @add_favorite_apps
+      tags: add_favorite_apps
       set_fact:
         quotes_favorite_apps: "'{{var_favorite_apps|join(\"', '\")}}'"
     - name: Add favorite-apps Copy set-script to profile.d @add_favorite_apps
+      tags: add_favorite_apps
       copy:
         dest: /etc/profile.d/set-favorite-apps.sh
         mode: a+x

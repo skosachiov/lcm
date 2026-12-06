@@ -1,8 +1,9 @@
-- name: Gather installed package facts
+- name: Gather installed package facts @gather_installed_package_facts
   ansible.builtin.package_facts:
     manager: auto
   tags:
     - always
+    - gather_installed_package_facts
 
 - name: Evaluate version constraints for var_apt_present and var_apt_absent @packages_are_installed_op_map
   ansible.builtin.set_fact:
@@ -112,7 +113,8 @@
 - name: Compare installed packages against initial.list @compare_with_initial_packages_list
   when: initial_list_raw.content is defined
   block:
-    - name: Compute missing and unwanted packages
+    - name: Compute missing and unwanted packages @compute_missing_and_unwanted_packages
+      tags: compute_missing_and_unwanted_packages
       ansible.builtin.set_fact:
         initial_packages: >-
           {{
@@ -125,6 +127,7 @@
         installed_packages: "{{ ansible_facts.packages.keys() | list }}"
 
     - name: Determine missing and unwanted packages @compare_with_initial_packages_list
+      tags: compare_with_initial_packages_list
       ansible.builtin.set_fact:
         missing_packages: "{{ initial_packages | difference(installed_packages) | sort }}"
         unwanted_packages: "{{ installed_packages | difference(initial_packages) | sort }}"
@@ -138,6 +141,7 @@
         (missing_packages | length > 0) or (unwanted_packages | length > 0)
       tags:
         - reportable
+        - compare_with_initial_packages_list
   tags:
     - bl
     - ws

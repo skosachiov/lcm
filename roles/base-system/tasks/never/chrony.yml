@@ -2,16 +2,19 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure ntp is removed @service_chronyd_enabled
+      tags: service_chronyd_enabled
       package:
         name: ntp
         state: absent
       failed_when: false
     - name: Ensure chrony is installed @service_chronyd_enabled
+      tags: service_chronyd_enabled
       package:
         name: chrony
         state: present
       failed_when: false
     - name: Gather the package facts @service_chronyd_enabled
+      tags: service_chronyd_enabled
       package_facts:
         manager: auto
   tags:
@@ -25,27 +28,32 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Chrony remove external pools @chronyd_set_internal_pool
+      tags: chronyd_set_internal_pool
       replace:
         path: /etc/chrony/chrony.conf
         regexp: ^(pool\s*ntp.ubuntu.com)
         replace: '# \1'
     - name: Chrony remove external pools @chronyd_set_internal_pool
+      tags: chronyd_set_internal_pool
       replace:
         path: /etc/chrony/chrony.conf
         regexp: ^(pool\s*[0-9].ubuntu.pool.ntp.org)
         replace: '# \1'
     - name: Chrony remove external servers @chronyd_set_internal_pool
+      tags: chronyd_set_internal_pool
       replace:
         path: /etc/chrony/chrony.conf
         regexp: ^(server)
         replace: '# \1'
     - name: Chrony server set @chronyd_set_internal_pool
+      tags: chronyd_set_internal_pool
       lineinfile:
         dest: /etc/chrony/chrony.conf
         regexp: ^pool
         line: "pool {{var_kdc.split(',')[0]}} iburst"
         create: true
     - name: Enable service chronyd @chronyd_set_internal_pool
+      tags: chronyd_set_internal_pool
       service:
         name: chronyd
         enabled: 'yes'
@@ -65,6 +73,7 @@
 - name: Chronyd tracking @service_chronyd_tracking
   block:
     - name: Chronyd tracking @service_chronyd_tracking
+      tags: service_chronyd_tracking
       shell: 'chronyc tracking | grep "Leap\s*status\s*:\s*Normal"'
       register: items
       changed_when: items.stdout_lines|length != 1
@@ -79,12 +88,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure permission 0644 on /etc/chrony/chrony.conf Find @file_0644_chrony_conf
+      tags: file_0644_chrony_conf
       find:
         path: /etc/chrony
         file_type: file
         recurse: true
       register: result
     - name: Ensure permission 0644 on /etc/chrony/chrony.conf Chmod @file_0644_chrony_conf
+      tags: file_0644_chrony_conf
       file:
         path: "{{item.path}}"
         mode: u-x,go-wx

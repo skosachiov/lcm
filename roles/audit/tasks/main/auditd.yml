@@ -15,6 +15,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Configure auditd max_log_file @auditd_max_log_file
+      tags: auditd_max_log_file
       lineinfile:
         dest: /etc/audit/auditd.conf
         line: max_log_file = 128
@@ -23,6 +24,7 @@
         create: true
       notify: Auditd restarted
     - name: Configure auditd max_log_file_action @auditd_max_log_file
+      tags: auditd_max_log_file
       lineinfile:
         dest: /etc/audit/auditd.conf
         line: max_log_file_action = ROTATE
@@ -31,6 +33,7 @@
         create: true
       notify: Auditd restarted
     - name: Configure auditd num_logs @auditd_max_log_file
+      tags: auditd_max_log_file
       lineinfile:
         dest: /etc/audit/auditd.conf
         line: num_logs = 5
@@ -39,6 +42,7 @@
         create: true
       notify: Auditd restarted
     - name: Configure auditd name_format @auditd_max_log_file
+      tags: auditd_max_log_file
       lineinfile:
         dest: /etc/audit/auditd.conf
         line: name_format = hostname
@@ -123,6 +127,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Configure audispd q_depth Change @audispd_conf_q_depth
+      tags: audispd_conf_q_depth
       lineinfile:
         dest: /etc/audisp/audispd.conf
         line: q_depth = 512
@@ -141,6 +146,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Disable auditd syslog plugin State @disable_auditd_audispd_syslog_plugin
+      tags: disable_auditd_audispd_syslog_plugin
       stat:
         path: /etc/audit/plugins.d/syslog.conf
       register: result
@@ -152,6 +158,7 @@
       when: result.stat.exists
       tags:
         - reportable
+        - disable_auditd_audispd_syslog_plugin
   tags:
     - bl
     - ws
@@ -162,21 +169,25 @@
   ignore_errors: true
   block:
     - name: Auditd remove outdated files Set default @auditd_remove_outdated_files
+      tags: auditd_remove_outdated_files
       set_fact:
         local_files:
           - 10-example.rules
     - name: Auditd remove outdated files Set local @auditd_remove_outdated_files
+      tags: auditd_remove_outdated_files
       set_fact:
         local_files: "{{ local_files + [item | basename | replace('.j2', '') ] }}"
       with_fileglob:
         - "{{playbook_dir}}/roles/audit/templates/*"
     - name: Auditd remove outdated files Find @auditd_remove_outdated_files
+      tags: auditd_remove_outdated_files
       find:
         path: /etc/audit/rules.d/
         recurse: no
         file_type: file
       register: remote_files_path
     - name: Auditd remove outdated files Set remote @auditd_remove_outdated_files
+      tags: auditd_remove_outdated_files
       set_fact:
         remote_files: "{{ remote_files | default([]) + [item.path | basename] }}"
       with_items: "{{remote_files_path.files}}"
@@ -187,6 +198,7 @@
       with_items: "{{ remote_files | difference(local_files) }}"
       tags:
         - reportable
+        - auditd_remove_outdated_files
   tags:
     - bl
     - ws
@@ -247,6 +259,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Auditd rules count Get @auditd_rules_count
+      tags: auditd_rules_count
       command: auditctl -l
       changed_when: false
       check_mode: no
@@ -258,6 +271,7 @@
       when: items.stdout_lines|length < var_auditd_rules_count|int
       tags:
         - reportable
+        - auditd_rules_count
   tags:
     - bl
     - ws

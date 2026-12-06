@@ -2,13 +2,16 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure apparmor is active Installed @apparmor_is_active
+      tags: apparmor_is_active
       package:
         name: apparmor
         state: present
     - name: Gather the package facts @apparmor_is_active
+      tags: apparmor_is_active
       package_facts:
         manager: auto
     - name: Ensure apparmor is active Service started @apparmor_is_active
+      tags: apparmor_is_active
       service:
         name: apparmor
         enabled: 'yes'
@@ -16,16 +19,19 @@
       when:
         - '"apparmor" in ansible_facts.packages'
     - name: Ensure apparmor is active Profiled @apparmor_is_active
+      tags: apparmor_is_active
       shell: 'aa-status --profiled'
       register: result
       failed_when: false
       changed_when: result.stdout|int != var_aa_profiled
     - name: Ensure apparmor is active Enforced @apparmor_is_active
+      tags: apparmor_is_active
       shell: 'aa-status --enforced'
       register: result
       failed_when: false
       changed_when: result.stdout|int != var_aa_enforced
     - name: Ensure apparmor is active Complaining @apparmor_is_active
+      tags: apparmor_is_active
       shell: 'aa-status --complaining'
       register: result
       failed_when: false

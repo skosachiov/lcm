@@ -1,4 +1,4 @@
-- name: Set local repo Debian
+- name: Set local repo Debian @set_local_repo
   ignore_errors: true
   template:
     src: sources.list.{{ansible_lsb.codename}}.loc.j2
@@ -13,7 +13,7 @@
     - always
     - set_local_repo
 
-- name: Set local d backup repo Debian
+- name: Set local d backup repo Debian @set_local_d_repo
   template:
     src: sources.list.{{ansible_lsb.codename}}.loc.j2
     dest: /etc/apt/sources.list.d/sources.list

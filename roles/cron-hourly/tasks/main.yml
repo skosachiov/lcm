@@ -1,7 +1,9 @@
-- include_tasks: "{{ tasks_file }}"
+- name: Include cron hourly task files @include_cron_hourly_task_files
+  include_tasks: "{{ tasks_file }}"
   loop_control:
     loop_var: tasks_file
   with_fileglob:
     - main/*.yml
   tags:
     - always    
+    - include_cron_hourly_task_files

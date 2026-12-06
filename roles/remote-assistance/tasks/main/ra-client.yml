@@ -2,6 +2,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Install client dependencies x11 @ra_install_client_dependencies
+      tags: ra_install_client_dependencies
       package:
         name:
           - x11vnc
@@ -9,6 +10,7 @@
           - sshpass
         state: present
     - name: Install client dependencies Tigervnc rpm @ra_install_client_dependencies
+      tags: ra_install_client_dependencies
       package:
         name:
           - tigervnc
@@ -16,6 +18,7 @@
         state: present
       when: ansible_pkg_mgr == 'dnf'
     - name: Install client dependencies Tigervnc deb @ra_install_client_dependencies
+      tags: ra_install_client_dependencies
       package:
         name:
           - tigervnc-viewer
@@ -23,6 +26,7 @@
         state: present
       when: ansible_pkg_mgr == 'apt'
     - name: Install client dependencies Tigervnc tools deb @ra_install_client_dependencies
+      tags: ra_install_client_dependencies
       package:
         name:
           - tigervnc-tools
@@ -48,10 +52,12 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Init known hosts Shell @ra_init_known_hosts
+      tags: ra_init_known_hosts
       shell: sshpass -p '{{var_no_shell_pass}}' ssh -o StrictHostKeyChecking=no no-shell@{{var_fqdn_sshserver}} "/bin/false"
       failed_when: false
       changed_when: false
     - name: Init known hosts Copy @ra_init_known_hosts
+      tags: ra_init_known_hosts
       changed_when: false
       copy:
         src: ~/.ssh/known_hosts
@@ -66,9 +72,11 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Install client desktop files Full control @ra_install_client_desktop_files
+      tags: ra_install_client_desktop_files
       set_fact:
         var_view_only: ""
     - name: Install client desktop files Full control @ra_install_client_desktop_files
+      tags: ra_install_client_desktop_files
       copy:
         mode: u=rw,g=r,o=r
         dest: /usr/share/applications/remote-assistance-full-control.desktop
@@ -81,9 +89,11 @@
           Icon=audio-headset
           StartupNotify=false
     - name: Install client desktop files View only @ra_install_client_desktop_files
+      tags: ra_install_client_desktop_files
       set_fact:
         var_view_only: "--viewonly"
     - name: Install client desktop files View only @ra_install_client_desktop_files
+      tags: ra_install_client_desktop_files
       copy:
         mode: u=rw,g=r,o=r
         dest: /usr/share/applications/remote-assistance-view-only.desktop
@@ -96,6 +106,7 @@
           Icon=audio-headset
           StartupNotify=false
     - name: Install client desktop files Helpdesk @ra_install_client_desktop_files
+      tags: ra_install_client_desktop_files
       copy:
         mode: u=rw,g=r,o=r
         dest: /usr/share/applications/remote-assistance-helpdesk.desktop

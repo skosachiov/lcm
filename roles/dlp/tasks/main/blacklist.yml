@@ -2,6 +2,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure kernel modules are disabled deb @kernel_modules_are_disabled
+      tags: kernel_modules_are_disabled
       template:
         src: 50-blacklist.conf.j2
         dest: /etc/modprobe.d/50-blacklist.conf
@@ -10,6 +11,7 @@
         - Depmod
         - Update initramfs
     - name: Ensure kernel modules are disabled rpm @kernel_modules_are_disabled
+      tags: kernel_modules_are_disabled
       template:
         src: 50-blacklist.conf.j2
         dest: /etc/modprobe.d/50-blacklist.conf

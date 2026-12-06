@@ -25,20 +25,24 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: OpenSCAP CVE vulnerability scan ubuntu Get_url @oscap_oval_eval_ubuntu
+      tags: oscap_oval_eval_ubuntu
       changed_when: false
       get_url:
         url: https://security-metadata.canonical.com/oval/com.ubuntu.{{ansible_lsb.codename}}.usn.oval.xml.bz2
         dest: "/home/{{var_ansible_username}}/"
         mode: go+r
     - name: OpenSCAP CVE vulnerability scan ubuntu Remove @oscap_oval_eval_ubuntu
+      tags: oscap_oval_eval_ubuntu
       changed_when: false
       file:
         name: "/home/{{var_ansible_username}}/com.ubuntu.{{ansible_lsb.codename}}.usn.oval.xml"
         state: absent
     - name: OpenSCAP CVE vulnerability scan ubuntu Bunzip2 @oscap_oval_eval_ubuntu
+      tags: oscap_oval_eval_ubuntu
       changed_when: false
       command: "bunzip2 -k /home/{{var_ansible_username}}/com.ubuntu.{{ansible_lsb.codename}}.usn.oval.xml.bz2"
     - name: OpenSCAP CVE vulnerability scan ubuntu Scan @oscap_oval_eval_ubuntu
+      tags: oscap_oval_eval_ubuntu
       check_mode: no
       shell: >-
         oscap oval eval --skip-valid  /home/{{var_ansible_username}}/com.ubuntu.{{ansible_lsb.codename}}.usn.oval.xml |
@@ -47,6 +51,7 @@
       changed_when: false
       failed_when: false
     - name: OpenSCAP CVE vulnerability scan ubuntu Check cve @oscap_oval_eval_ubuntu
+      tags: oscap_oval_eval_ubuntu
       changed_when: true
       failed_when: false
       debug:
@@ -54,7 +59,8 @@
       with_items: "{{cve.stdout_lines}}"
       when: item not in var_cve_whitelist
   rescue:
-    - name: Openscap oval eval Failed
+    - name: Openscap oval eval Failed @openscap_oval_eval_failed
+      tags: openscap_oval_eval_failed
       debug:
         msg: "Openscap oval eval Failed"
   when: ansible_distribution == "Ubuntu"
@@ -66,23 +72,27 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: OpenSCAP CVE vulnerability scan debian Copy @oscap_oval_eval_debian
+      tags: oscap_oval_eval_debian
       changed_when: false
       get_url:
         url: "{{var_oval_definitions_url}}"
         dest: "/home/{{var_ansible_username}}/"
         mode: go+r
     - name: OpenSCAP CVE vulnerability scan debian Extract OVAL definitions @oscap_oval_eval_debian
+      tags: oscap_oval_eval_debian
       changed_when: false
       command: bunzip2 -k /home/{{var_ansible_username}}/oval-definitions-{{ansible_lsb.codename}}.xml.bz2
       args:
         creates: "/home/{{var_ansible_username}}/oval-definitions-{{ansible_lsb.codename}}.xml"
     - name: OpenSCAP CVE vulnerability scan debian Scan @oscap_oval_eval_debian
+      tags: oscap_oval_eval_debian
       check_mode: no
       shell: 'oscap oval eval --skip-valid /home/{{var_ansible_username}}/oval-definitions-{{ansible_lsb.codename}}.xml | grep true | grep -o "[0-9]*" | sort'
       register: cve
       changed_when: false
       failed_when: false
     - name: OpenSCAP CVE vulnerability scan debian Check cve @oscap_oval_eval_debian
+      tags: oscap_oval_eval_debian
       changed_when: true
       failed_when: false
       debug:

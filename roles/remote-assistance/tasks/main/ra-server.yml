@@ -2,6 +2,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Create no-shell user Useradd @ra_create_no_shell_user
+      tags: ra_create_no_shell_user
       user:
         name: no-shell
         shell: /bin/false
@@ -16,10 +17,12 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure openssh-server is installed Package @ra_openssh_server_is_started
+      tags: ra_openssh_server_is_started
       package:
         name: openssh-server
         state: present
     - name: Ensure openssh-server is installed Started @ra_openssh_server_is_started
+      tags: ra_openssh_server_is_started
       service:
         name: sshd
         state: started

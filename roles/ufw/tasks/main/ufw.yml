@@ -1,4 +1,4 @@
-- name: Install and configure UFW from the shared firewall definitions
+- name: Install and configure UFW from the shared firewall definitions @install_and_configure_ufw
   ignore_errors: "{{ ansible_check_mode }}"
   vars:
     ufw_firewall_files: "{{ var_firewall_files_dir | default(playbook_dir ~ '/inventories/all/files/firewalld') }}"
@@ -10,7 +10,8 @@
       - {family: ipv6, file: /etc/ufw/before6.rules}
     ufw_commit_comment: "(?im)^# don't delete the 'COMMIT' line"
   block:
-    - name: Read the rendered zone and direct XML
+    - name: Read the rendered zone and direct XML @read_ufw_zone_and_direct_xml
+      tags: read_ufw_zone_and_direct_xml
       ansible.builtin.set_fact:
         ufw_xml_documents: "{{ ufw_xml_documents | default({}) | combine({item: ufw_parsed_xml}) }}"
       vars:
@@ -22,7 +23,8 @@
       loop: "{{ ufw_zone_templates + [ufw_direct_template] }}"
       ignore_errors: false
 
-    - name: Check that the shared XML uses the supported format
+    - name: Check that the shared XML uses the supported format @validate_ufw_xml_format
+      tags: validate_ufw_xml_format
       ansible.builtin.assert:
         that:
           - not ufw_xml_documents[item].error
@@ -32,7 +34,8 @@
       loop: "{{ ufw_zone_templates + [ufw_direct_template] }}"
       ignore_errors: false
 
-    - name: Collect the zone definitions and direct rules
+    - name: Collect the zone definitions and direct rules @collect_ufw_zones_and_direct_rules
+      tags: collect_ufw_zones_and_direct_rules
       ansible.builtin.set_fact:
         ufw_zones: >-
           {{ dict(ufw_zone_templates | map('basename') | map('regex_replace', '(?:[.]xml)?[.]j2$', '')
@@ -40,7 +43,8 @@
         ufw_direct: "{{ ufw_xml_documents[ufw_direct_template]['values'].rule | default([]) }}"
       ignore_errors: false
 
-    - name: Validate the default zone and logging setting
+    - name: Validate the default zone and logging setting @validate_ufw_zone_defaults_and_logging
+      tags: validate_ufw_zone_defaults_and_logging
       ansible.builtin.assert:
         that:
           - var_fw_default_zone | length == 1
@@ -49,7 +53,8 @@
         quiet: true
       ignore_errors: false
 
-    - name: Validate the supported zone elements
+    - name: Validate the supported zone elements @validate_ufw_zone_elements
+      tags: validate_ufw_zone_elements
       ansible.builtin.assert:
         that:
           - (item.value | default({}, true) | list | difference(ufw_zone_keys)) | length == 0
@@ -63,7 +68,8 @@
         label: "{{ item.key }}"
       ignore_errors: false
 
-    - name: Validate direct OUTPUT rules
+    - name: Validate direct OUTPUT rules @ufw_validate_direct_output_rules
+      tags: ufw_validate_direct_output_rules
       ansible.builtin.assert:
         that:
           - item['@ipv'] in ['ipv4', 'ipv6']
@@ -77,7 +83,8 @@
       loop: "{{ ufw_direct }}"
       ignore_errors: false
 
-    - name: Validate port mappings for services referenced by zones
+    - name: Validate port mappings for services referenced by zones @validate_ufw_service_port_mappings
+      tags: validate_ufw_service_port_mappings
       ansible.builtin.assert:
         that:
           - ufw_ports is sequence
@@ -94,7 +101,8 @@
         label: "{{ item.0.key }}/{{ ufw_service }}"
       ignore_errors: false
 
-    - name: Render the UFW filter rules before changing the host
+    - name: Render the UFW filter rules before changing the host @render_ufw_filter_rules
+      tags: render_ufw_filter_rules
       ansible.builtin.set_fact:
         ufw_filters: >-
           {{ ufw_filters | default({}) | combine({item.family:
@@ -103,13 +111,14 @@
       loop: "{{ ufw_before_rules }}"
       ignore_errors: false
 
-    - name: Remove packages that conflict with UFW on Debian-based hosts
+    - name: Remove packages that conflict with UFW on Debian-based hosts @remove_ufw_conflicts_on_debian
+      tags: remove_ufw_conflicts_on_debian
       ansible.builtin.apt:
         name: [iptables-persistent, netfilter-persistent]
         state: absent
       when: ansible_os_family == 'Debian'
 
-    - name: Install UFW without starting the Debian service
+    - name: Install UFW without starting the Debian service @install_ufw_without_starting_debian_service
       ansible.builtin.apt:
         name: ufw
         state: present
@@ -117,22 +126,26 @@
       when: ansible_os_family == 'Debian'
       tags:
         - reportable
+        - install_ufw_without_starting_debian_service
 
-    - name: Install UFW on other hosts
+    - name: Install UFW on other hosts @install_ufw_on_other_hosts
       ansible.builtin.package:
         name: ufw
         state: present
       when: ansible_os_family != 'Debian'
       tags:
         - reportable
+        - install_ufw_on_other_hosts
 
-    - name: Read the UFW before-rules files
+    - name: Read the UFW before-rules files @read_ufw_before_rules_files
+      tags: read_ufw_before_rules_files
       ansible.builtin.slurp:
         src: "{{ item.file }}"
       loop: "{{ ufw_before_rules }}"
       register: ufw_before_files
 
-    - name: Locate the filter table insertion point
+    - name: Locate the filter table insertion point @find_ufw_filter_table_insertion_point
+      tags: find_ufw_filter_table_insertion_point
       ansible.builtin.assert:
         that:
           - item.content | b64decode is search(ufw_commit_comment)
@@ -143,7 +156,7 @@
         label: "{{ item.item.file }}"
       when: item.content is defined
 
-    - name: Install the translated IPv4 and IPv6 filter rules
+    - name: Install the translated IPv4 and IPv6 filter rules @install_ufw_ipv4_and_ipv6_filter_rules
       ansible.builtin.blockinfile:
         path: "{{ item.file }}"
         insertbefore: "{{ ufw_commit_comment }}"
@@ -153,19 +166,22 @@
       notify: Ufw reloaded
       tags:
         - reportable
+        - install_ufw_ipv4_and_ipv6_filter_rules
 
-    - name: Check for the old UFW masquerade helper
+    - name: Check for the old UFW masquerade helper @check_for_the_old_ufw_masquerade_helper
+      tags: check_for_the_old_ufw_masquerade_helper
       ansible.builtin.stat:
         path: /etc/ufw/lcm-policy-nat
       register: ufw_legacy_nat
 
-    - name: Stop masquerading managed by the previous UFW role
+    - name: Stop masquerading managed by the previous UFW role @stop_legacy_ufw_masquerading
       ansible.builtin.command: /etc/ufw/lcm-policy-nat stop
       when: ufw_legacy_nat.stat.exists
       tags:
         - reportable
+        - stop_legacy_ufw_masquerading
 
-    - name: Remove the old managed masquerade hook
+    - name: Remove the old managed masquerade hook @remove_legacy_ufw_masquerade_hook
       ansible.builtin.blockinfile:
         path: /etc/ufw/after.init
         marker: '# {mark} LCM POLICY MASQUERADE'
@@ -173,8 +189,9 @@
       notify: Ufw reloaded
       tags:
         - reportable
+        - remove_legacy_ufw_masquerade_hook
 
-    - name: Remove the old managed forwarding settings
+    - name: Remove the old managed forwarding settings @remove_legacy_ufw_forwarding_settings
       ansible.builtin.blockinfile:
         path: /etc/ufw/sysctl.conf
         marker: '# {mark} LCM POLICY FORWARDING'
@@ -182,20 +199,23 @@
       notify: Ufw reloaded
       tags:
         - reportable
+        - remove_legacy_ufw_forwarding_settings
 
-    - name: Remove the old masquerade helper
+    - name: Remove the old masquerade helper @remove_legacy_ufw_masquerade_helper
       ansible.builtin.file:
         path: /etc/ufw/lcm-policy-nat
         state: absent
       tags:
         - reportable
+        - remove_legacy_ufw_masquerade_helper
 
-    - name: Remove firewalld before activating UFW
+    - name: Remove firewalld before activating UFW @remove_firewalld_before_activating_ufw
+      tags: remove_firewalld_before_activating_ufw
       ansible.builtin.package:
         name: firewalld
         state: absent
 
-    - name: Set UFW default policies
+    - name: Set UFW default policies @set_ufw_default_policies
       community.general.ufw:
         direction: "{{ item.direction }}"
         policy: "{{ item.policy }}"
@@ -205,42 +225,48 @@
         - {direction: routed, policy: deny}
       tags:
         - reportable
+        - set_ufw_default_policies
 
-    - name: Set UFW logging
+    - name: Set UFW logging @set_ufw_logging
       community.general.ufw:
         logging: "{{ 'off' if var_firewall_logging == 'off' else 'low' }}"
       tags:
         - reportable
+        - set_ufw_logging
 
-    - name: Enable the configured UFW firewall
+    - name: Enable the configured UFW firewall @activate_ufw_firewall
       community.general.ufw:
         state: enabled
       tags:
         - reportable
+        - activate_ufw_firewall
 
-    - name: Enable the UFW system service
+    - name: Enable the UFW system service @enable_ufw_service
       ansible.builtin.service:
         name: ufw
         enabled: true
         state: started
       tags:
         - reportable
+        - enable_ufw_service
 
-    - name: Apply pending UFW changes before verification
+    - name: Apply pending UFW changes before verification @flush_pending_ufw_changes
+      tags: flush_pending_ufw_changes
       ansible.builtin.meta: flush_handlers
-  tags: [bl, ws, sec, mob, service_ufw_enabled, initial_ufw_rules, ufw_outgoing_rules, ufw_zone_rules]
+  tags: [bl, ws, sec, mob, service_ufw_enabled, initial_ufw_rules, ufw_outgoing_rules, ufw_zone_rules, install_and_configure_ufw]
 
 - name: Verify UFW rules @verify_ufw_rules
   when: not ansible_check_mode
   block:
-    - name: Read the running UFW configuration
+    - name: Read the running UFW configuration @read_running_ufw_config
+      tags: read_running_ufw_config
       ansible.builtin.command: ufw status verbose
       environment:
         LC_ALL: C
       register: ufw_status
       changed_when: false
 
-    - name: Verify UFW is active with the expected default policies
+    - name: Verify UFW is active with the expected default policies @verify_ufw_status_and_defaults
       ansible.builtin.assert:
         that:
           - "'Status: active' in ufw_status.stdout"
@@ -250,18 +276,21 @@
         quiet: true
       tags:
         - reportable
+        - verify_ufw_status_and_defaults
    
-    - name: Verify the shared forwarding filter is loaded
+    - name: Verify the shared forwarding filter is loaded @verify_ufw_forwarding_filter
       ansible.builtin.command: iptables -C ufw-before-forward -j DROP
       changed_when: false
       tags:
         - reportable
+        - verify_ufw_forwarding_filter
   tags: [bl, ws, sec, verify_ufw_rules]
 
 - name: Check listening ports @check_listening_ports
   ignore_errors: "{{ ansible_check_mode }}"
   block:
     - name: Check listening ports Get @check_listening_ports
+      tags: check_listening_ports
       shell: ss -pnl | awk '{print $1,$5}'
       failed_when: false
       check_mode: no
@@ -269,6 +298,7 @@
       changed_when: false
 
     - name: Check listening ports Check @check_listening_ports
+      tags: check_listening_ports
       changed_when: true
       failed_when: false
       debug:

@@ -2,10 +2,12 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Local admin password solution Local users with passwords @local_admin_password_solution
+      tags: local_admin_password_solution
       changed_when: false
       command: awk -F ':' '{ if(substr($2, 1, 1) == "$") {print $1} }' /etc/shadow
       register: result
     - name: Local admin password solution Check sudo rights @local_admin_password_solution
+      tags: local_admin_password_solution
       failed_when: false
       changed_when: false
       shell: "sudo -l -U {{item}} | grep -o ALL"
@@ -13,16 +15,19 @@
       register: admins_with_passwd
       when: item != var_ansible_username
     - name: Local admin password solution Set fact @local_admin_password_solution
+      tags: local_admin_password_solution
       set_fact:
         credentials: "{{ (credentials|default({})) | combine( { item.item: lookup('password', '/dev/null') } )}}"
       when: item.stdout_lines is defined and item.stdout_lines|length > 0
       with_items: "{{admins_with_passwd.results}}"
     - name: Local admin password solution Create tmp folder @local_admin_password_solution
+      tags: local_admin_password_solution
       changed_when: false
       tempfile:
         state: directory
       register: tmpfolder
     - name: Local admin password solution Copy @local_admin_password_solution
+      tags: local_admin_password_solution
       changed_when: false
       copy:
         src: "{{item}}"
@@ -30,6 +35,7 @@
       with_fileglob:
         - "{{playbook_dir}}/inventories/all/files/laps/gpg/*.gpg"
     - name: Local admin password solution Copy @local_admin_password_solution
+      tags: local_admin_password_solution
       changed_when: false
       failed_when: false
       copy:
@@ -38,11 +44,13 @@
       with_fileglob:
         - "{{playbook_dir}}/inventories/branches/{{var_branch|lower}}/files/laps/gpg/*.gpg"
     - name: Local admin password solution Find @local_admin_password_solution
+      tags: local_admin_password_solution
       changed_when: false
       find:
         paths: "{{tmpfolder.path}}"
       register: tmpfiles
     - name: Local admin password solution Change passwd @local_admin_password_solution
+      tags: local_admin_password_solution
       changed_when: false
       user:
         name: "{{item.key}}"
@@ -50,6 +58,7 @@
       with_dict: "{{credentials}}"
       when: not var_laps_dryrun
     - name: Local admin password solution Gpg crypt @local_admin_password_solution
+      tags: local_admin_password_solution
       changed_when: false
       command: "gpg --verbose --recipient-file {{item.path}} --encrypt --armor"
       args:
@@ -57,11 +66,13 @@
       register: result
       with_items: "{{tmpfiles.files}}"
     - name: Local admin password solution Logger @local_admin_password_solution
+      tags: local_admin_password_solution
       changed_when: false
       command: 'logger "laps: {{ansible_hostname}} {{item.stdout}}"'
       with_items: "{{result.results}}"
   rescue:
-    - name: Local admin password solution Failed
+    - name: Local admin password solution Failed @local_admin_password_solution_failed
+      tags: local_admin_password_solution_failed
       debug:
         msg: "Local admin password solution failed"
   when: var_profile in ["admin", "superadmin"]

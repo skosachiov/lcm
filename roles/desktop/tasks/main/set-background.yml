@@ -2,11 +2,13 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set desktop background Copy file @set_desktop_background
+      tags: set_desktop_background
       copy:
         src: "{{playbook_dir}}/inventories/all/files/desktop/images/{{var_background_image}}"
         dest: /usr/share/backgrounds/
         mode: a+r
     - name: Set desktop background Copy to profile @set_desktop_background
+      tags: set_desktop_background
       copy:
         dest: /etc/profile.d/set-desktop-background.sh
         mode: a+rx

@@ -2,13 +2,16 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure syslog-ng is installed @service_syslog_ng_enabled
+      tags: service_syslog_ng_enabled
       package:
         name: syslog-ng
         state: present
     - name: Gather the package facts @service_syslog_ng_enabled
+      tags: service_syslog_ng_enabled
       package_facts:
         manager: auto
     - name: Enable service syslog-ng @service_syslog_ng_enabled
+      tags: service_syslog_ng_enabled
       ignore_errors: true
       service:
         name: syslog-ng
@@ -27,6 +30,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set syslog-ng access to remote loghost Block @syslog_ng_access_remote_loghost
+      tags: syslog_ng_access_remote_loghost
       blockinfile:
         dest: /etc/syslog-ng/syslog-ng.conf
         marker_begin: BEGIN_REMOTE_DEST
@@ -38,6 +42,7 @@
         state: "{{ 'present' if var_installation_type in ['workstation', 'developer-workstation'] else 'absent' }}"
       notify: Syslog-ng restarted
     - name: Set syslog-ng access to remote loghost Block @syslog_ng_access_remote_loghost
+      tags: syslog_ng_access_remote_loghost
       blockinfile:
         dest: /etc/syslog-ng/syslog-ng.conf
         marker_begin: BEGIN_FILTER
@@ -48,6 +53,7 @@
         state: "{{ 'present' if var_installation_type in ['workstation', 'developer-workstation'] else 'absent' }}"
       notify: Syslog-ng restarted
     - name: Set syslog-ng access to remote loghost Block @syslog_ng_access_remote_loghost
+      tags: syslog_ng_access_remote_loghost
       blockinfile:
         dest: /etc/syslog-ng/syslog-ng.conf
         marker_begin: BEGIN_REMOTE_LOG
@@ -60,6 +66,7 @@
         state: "{{ 'present' if var_installation_type in ['workstation', 'developer-workstation'] else 'absent' }}"
       notify: Syslog-ng restarted
     - name: Set syslog-ng remote auditd @syslog_ng_access_remote_loghost
+      tags: syslog_ng_access_remote_loghost
       blockinfile:
         dest: /etc/syslog-ng/syslog-ng.conf
         marker_begin: BEGIN_AUDITD
@@ -80,6 +87,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set syslog-ng access to remote loghost aux Set @set_unset_rsyslog_aux
+      tags: set_unset_rsyslog_aux
       blockinfile:
         dest: /etc/syslog-ng/syslog-ng.conf
         marker_begin: BEGIN_REMOTE_AUX_DEST
@@ -93,6 +101,7 @@
       when: 
         - var_profile == "developer"
     - name: Set syslog-ng access to remote loghost aux Set @set_unset_rsyslog_aux
+      tags: set_unset_rsyslog_aux
       blockinfile:
         dest: /etc/syslog-ng/syslog-ng.conf
         marker_begin: BEGIN_REMOTE_AUX_LOG
@@ -107,6 +116,7 @@
       when:
         - var_profile == "developer"
     - name: Set syslog-ng access to remote loghost aux Unset @set_unset_rsyslog_aux
+      tags: set_unset_rsyslog_aux
       blockinfile:
         dest: /etc/syslog-ng/syslog-ng.conf
         marker_begin: BEGIN_REMOTE_AUX_LOG
@@ -122,6 +132,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set syslog-ng access to remote loghost aux Set @set_unset_rsyslog_aux_conf_d
+      tags: set_unset_rsyslog_aux_conf_d
       blockinfile:
         dest: /etc/syslog-ng/conf.d/remote-syslog.conf
         marker_begin: BEGIN_REMOTE_AUX_LOG
@@ -136,10 +147,12 @@
         state: "{{ 'present' if var_installation_type in ['workstation', 'developer-workstation'] else 'absent' }}"
       notify: Syslog-ng restarted
     - name: Set syslog-ng access to remote loghost aux Stat @set_unset_rsyslog_aux_conf_d
+      tags: set_unset_rsyslog_aux_conf_d
       stat:
         path: /etc/syslog-ng/conf.d/remote-syslog.conf
       register: stat_result
     - name: Set syslog-ng access to remote loghost aux Unset @set_unset_rsyslog_aux_conf_d
+      tags: set_unset_rsyslog_aux_conf_d
       blockinfile:
         dest: /etc/syslog-ng/conf.d/remote-syslog.conf
         marker_begin: BEGIN_REMOTE_AUX_LOG
@@ -155,6 +168,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set syslog-ng MemoryMax Line @syslog_ng_memorymax
+      tags: syslog_ng_memorymax
       lineinfile:
         create: true
         dest: /usr/lib/systemd/system/syslog-ng.service
@@ -163,6 +177,7 @@
         insertafter: \[Service\]
       register: result
     - name: Set syslog-ng MemoryMax Restart @syslog_ng_memorymax
+      tags: syslog_ng_memorymax
       systemd:
         state: restarted
         daemon_reload: true
@@ -177,12 +192,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set syslog-ng global options @syslog_ng_global_options
+      tags: syslog_ng_global_options
       replace:
         path: /etc/syslog-ng/syslog-ng.conf
         regexp: 'owner\(\"[a-z]*\"\);\s*group\(\"[a-z]*\"\);\s*perm\([0-9]*\);'
         replace: 'owner("root"); group("adm"); perm(0640);'
       notify: Syslog-ng restarted
     - name: Set syslog-ng global options @syslog_ng_global_options
+      tags: syslog_ng_global_options
       blockinfile:
         dest: /etc/syslog-ng/syslog-ng.conf
         marker_begin: BEGIN_GLOBAL_OPTIONS

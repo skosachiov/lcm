@@ -58,15 +58,18 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set autofs volume definitions Create auto.master.d @set_autofs_volume
+      tags: set_autofs_volume
       file:
         path: /etc/auto.master.d
         state: directory
     - name: Set autofs volume definitions Remove line @set_autofs_volume
+      tags: set_autofs_volume
       lineinfile:
         dest: /etc/auto.media
         state: absent
         regexp: '^\*'
     - name: Set autofs volume definitions Copy @set_autofs_volume
+      tags: set_autofs_volume
       blockinfile:
         dest: /etc/auto.media
         create: true
@@ -75,11 +78,13 @@
           {{item.dir}} -fstype=cifs,sec=krb5,user=&,uid=$UID,gid=$GID,cruid=$UID,file_mode=0600,dir_mode=0700,cache=loose ://{{item.server}}/{{item.service}}
       with_items: "{{var_dfs}}"
     - name: Set autofs volume definitions Browse @set_autofs_volume
+      tags: set_autofs_volume
       lineinfile:
         dest: /etc/autofs.conf
         regexp: ^\s*browse_mode
         line: browse_mode = yes
     - name: Set autofs volume definitions Copy script @set_autofs_volume
+      tags: set_autofs_volume
       copy:
         dest: /usr/local/bin/autofs-media.sh
         mode: a+rx
@@ -93,6 +98,7 @@
             /bin/systemctl reload autofs
           fi
     - name: Set autofs volume definitions Pam exec @set_autofs_volume
+      tags: set_autofs_volume
       lineinfile:
         dest: "{{'/etc/pam.d/common-session' if ansible_pkg_mgr == 'apt' else '/etc/pam.d/login'}}"
         regexp: ^\s*session\s*optional\s*pam_exec.so
@@ -146,12 +152,14 @@
   ignore_errors: true
   block:
     - name: Cifs upcall trust dns option Set @cifs_upcall_trust_dns
+      tags: cifs_upcall_trust_dns
       replace:
         path: /etc/request-key.d/cifs.spnego.conf
         regexp: 'cifs.upcall\s%k'
         replace: 'cifs.upcall -t %k'
       when: var_dfs[0]['server'] == var_local_domain
     - name: Cifs upcall trust dns option Unset @cifs_upcall_trust_dns
+      tags: cifs_upcall_trust_dns
       replace:
         path: /etc/request-key.d/cifs.spnego.conf
         regexp: 'cifs.upcall\s-t\s%k'

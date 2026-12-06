@@ -2,6 +2,7 @@
   ignore_errors: "{{ ansible_check_mode }}"
   block:
     - name: Ensure ntp and chrony are removed @service_systemd_timesyncd_enabled
+      tags: service_systemd_timesyncd_enabled
       ansible.builtin.package:
         name:
           - ntp
@@ -10,12 +11,14 @@
       failed_when: false
 
     - name: Ensure systemd-timesyncd is installed @service_systemd_timesyncd_enabled
+      tags: service_systemd_timesyncd_enabled
       ansible.builtin.package:
         name: systemd-timesyncd
         state: present
       failed_when: false
 
     - name: Gather package facts @service_systemd_timesyncd_enabled
+      tags: service_systemd_timesyncd_enabled
       ansible.builtin.package_facts:
         manager: auto
 
@@ -29,6 +32,7 @@
       when: '"systemd-timesyncd" in ansible_facts.packages'
       tags:
         - reportable
+        - service_systemd_timesyncd_enabled
   tags:
     - bl
     - ws
@@ -40,6 +44,7 @@
   ignore_errors: "{{ ansible_check_mode }}"
   block:
     - name: Ensure timesyncd drop-in directory exists @systemd_timesyncd_set_internal_pool
+      tags: systemd_timesyncd_set_internal_pool
       ansible.builtin.file:
         path: /etc/systemd/timesyncd.conf.d
         state: directory
@@ -61,6 +66,7 @@
       notify: Restart systemd-timesyncd
       tags:
         - reportable
+        - systemd_timesyncd_set_internal_pool
   when:
     - var_installation_type == "workstation"
     - var_internal_ansible_ip | default(false) | bool
@@ -74,6 +80,7 @@
 - name: Systemd-timesyncd tracking @service_systemd_timesyncd_tracking
   block:
     - name: Systemd-timesyncd tracking @service_systemd_timesyncd_tracking
+      tags: service_systemd_timesyncd_tracking
       shell: 'timedatectl show-timesync --property=Leap | grep "Leap=normal"'
       register: items
       changed_when: items.stdout_lines|length != 1
@@ -88,6 +95,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure permission 0644 on /etc/systemd/timesyncd.conf @file_0644_timesyncd_conf
+      tags: file_0644_timesyncd_conf
       file:
         path: /etc/systemd/timesyncd.conf
         mode: u-x,go-wx
@@ -96,6 +104,7 @@
       failed_when: false
 
     - name: Ensure timesyncd drop-in directory exists @file_0644_timesyncd_conf
+      tags: file_0644_timesyncd_conf
       file:
         path: /etc/systemd/timesyncd.conf.d
         state: directory
@@ -105,6 +114,7 @@
       failed_when: false
 
     - name: Find timesyncd drop-in configs @file_0644_timesyncd_conf
+      tags: file_0644_timesyncd_conf
       find:
         paths: /etc/systemd/timesyncd.conf.d
         file_type: file
@@ -113,6 +123,7 @@
       failed_when: false
 
     - name: Ensure permission 0644 on timesyncd drop-in configs @file_0644_timesyncd_conf
+      tags: file_0644_timesyncd_conf
       file:
         path: "{{ item.path }}"
         mode: u-x,go-wx

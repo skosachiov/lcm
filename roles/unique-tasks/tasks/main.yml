@@ -1,11 +1,15 @@
-- include_tasks: "{{ tasks_file }}"
+- name: Include branch-specific tasks @include_branch_specific_tasks
+  tags: include_branch_specific_tasks
+  include_tasks: "{{ tasks_file }}"
   loop_control:
     loop_var: tasks_file
   with_fileglob:
     - "{{playbook_dir}}/inventories/branches/{{var_branch|lower}}/tasks/*.yml"
   when: var_branch is defined
 
-- include_tasks: "{{ tasks_file }}"
+- name: Include OU-specific tasks @include_ou_specific_tasks
+  tags: include_ou_specific_tasks
+  include_tasks: "{{ tasks_file }}"
   loop_control:
     loop_var: tasks_file
   with_fileglob:
@@ -16,13 +20,17 @@
   ignore_errors: true
   block:
     - name: Hostname tasks @hostname_tasks
+      tags: hostname_tasks
       set_fact:
         hostname_tasks: "{{true if ((ansible_facts.nodename.split('.')[0]|lower) in (var_hostname_tasks.keys() | list)) else false}}"
     - name: Hostname tasks @hostname_tasks
+      tags: hostname_tasks
       set_fact:
         uniq_tasks_list: "{{ var_hostname_tasks[(ansible_facts.nodename.split('.')[0]|lower)].tasks }}"
       when: hostname_tasks
-    - include_tasks: "{{playbook_dir}}/inventories/hostnames/tasks/{{tasks_file}}"
+    - name: Include hostname-specific tasks @include_hostname_specific_tasks
+      tags: include_hostname_specific_tasks
+      include_tasks: "{{playbook_dir}}/inventories/hostnames/tasks/{{tasks_file}}"
       loop_control:
         loop_var: tasks_file
       with_items: "{{uniq_tasks_list}}"

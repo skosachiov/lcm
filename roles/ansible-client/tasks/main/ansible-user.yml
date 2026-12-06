@@ -3,22 +3,26 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Create ansible user Check group @create_ansible_user
+      tags: create_ansible_user
       changed_when: false
       check_mode: false
       shell: "getent group {{var_ansible_group}} | wc -l"
       register: result
     - name: Create ansible user Group @create_ansible_user
+      tags: create_ansible_user
       group:
         name: "{{var_ansible_group}}"
         gid: "{{var_ansible_gid}}"
         state: present
       when: result.stdout_lines[0] == '0'
     - name: Create ansible user Check user @create_ansible_user
+      tags: create_ansible_user
       changed_when: false
       check_mode: false
       shell: "getent passwd {{var_ansible_username}} | wc -l"
       register: result
     - name: Create ansible user Useradd @create_ansible_user
+      tags: create_ansible_user
       user:
         name: "{{var_ansible_username}}"
         uid: "{{var_ansible_uid}}"
@@ -31,6 +35,7 @@
         ssh_key_file: .ssh/id_rsa
       when: result.stdout_lines[0] == '0'
     - name: Create ansible user Check home folder @create_ansible_user
+      tags: create_ansible_user
       file:
         path: "/home/{{var_ansible_username}}"
         state: directory
@@ -38,17 +43,20 @@
         group: "{{var_ansible_group}}"
         mode: 0700
     - name: Create ansible user Lpadmin @create_ansible_user
+      tags: create_ansible_user
       ignore_errors: true
       user:
         name: "{{var_ansible_username}}"
         groups: "{{'lpadmin' if ansible_pkg_mgr == 'apt' else 'lp'}}"
       when: result.stdout_lines[0] == '0'
     - name: Sudo installed @sudo_installed
+      tags: sudo_installed
       package:
         name:
           - sudo
         state: latest
     - name: Create ansible user Sudoers @create_ansible_user
+      tags: create_ansible_user
       lineinfile:
         dest: /etc/sudoers
         state: present
@@ -56,11 +64,13 @@
         line: "{{var_ansible_username}} ALL=(ALL) EXEC:ALL, NOPASSWD:ALL"
         validate: /usr/sbin/visudo -cf %s
     - name: Create ansible user Add cert to authorized keys @create_ansible_user
+      tags: create_ansible_user
       authorized_key:
         user: "{{var_ansible_username}}"
         state: present
         key: "{{var_ansible_key}}"
     - name: Create ansible user Remove cert from authorized keys @create_ansible_user
+      tags: create_ansible_user
       authorized_key:
         user: "{{var_ansible_username}}"
         state: absent

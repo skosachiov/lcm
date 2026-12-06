@@ -1,6 +1,7 @@
 - name: Enable rsyslog to accept udp @enable_rsyslog_accept_udp
   block:
     - name: Enable rsyslog to accept udp ModLoad @enable_rsyslog_accept_udp
+      tags: enable_rsyslog_accept_udp
       lineinfile:
         dest: /etc/rsyslog.conf
         regexp: ^.*module\(load=\"imudp\"\)
@@ -8,6 +9,7 @@
         create: true
       notify: Rsyslog restarted
     - name: Enable rsyslog to accept udp Add UDPServerRun @enable_rsyslog_accept_udp
+      tags: enable_rsyslog_accept_udp
       lineinfile:
         dest: /etc/rsyslog.conf
         regexp: ^.*input\(type=\"imudp\" port=\"514\"\)
@@ -15,6 +17,7 @@
         create: true
       notify: Rsyslog restarted
     - name: Enable rsyslog to accept udp Template @enable_rsyslog_accept_udp
+      tags: enable_rsyslog_accept_udp
       blockinfile:
         dest: /etc/rsyslog.conf
         marker_begin: BEGIN_NETWORK

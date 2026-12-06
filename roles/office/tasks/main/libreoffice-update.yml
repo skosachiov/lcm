@@ -10,10 +10,12 @@
 - name: Libreoffice update @libreoffice_update
   block:
     - name: Libreoffice update Cache @libreoffice_update
+      tags: libreoffice_update
       command: apt update
       failed_when: false
       changed_when: false
     - name: Libreoffice update Install @libreoffice_update
+      tags: libreoffice_update
       # failed_when: false
       apt:
         name:
@@ -46,6 +48,7 @@
           - libreoffice-style-oxygen={{var_libreoffice_version}}
         state: present
     - name: Libreoffice update Remove @libreoffice_update
+      tags: libreoffice_update
       apt:
         name:
           - libreoffice={{var_libreoffice_version_prev}}

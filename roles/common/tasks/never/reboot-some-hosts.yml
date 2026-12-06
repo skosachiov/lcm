@@ -1,5 +1,5 @@
 
-- name: Reboot some hosts
+- name: Reboot some hosts @reboot_some_hosts
   command: reboot
   when: ansible_default_ipv4.address == item
   with_items:

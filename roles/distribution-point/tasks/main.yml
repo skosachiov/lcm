@@ -1,7 +1,9 @@
-- include_tasks: "{{ tasks_file }}"
+- name: Include distribution point task files @include_distribution_point_task_files
+  include_tasks: "{{ tasks_file }}"
   loop_control:
     loop_var: tasks_file
   with_fileglob:
     - main/*.yml
   tags:
     - always    
+    - include_distribution_point_task_files

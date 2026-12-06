@@ -1,7 +1,11 @@
-- include_tasks: roles/desktop/tasks/main/notify-send-all.yml
+- name: Include desktop notifications for ad client @include_desktop_notifications_for_ad_client
+  tags: include_desktop_notifications_for_ad_client
+  include_tasks: roles/desktop/tasks/main/notify-send-all.yml
 
-- include_tasks: "{{ item }}"
+- name: Include ad client task files @include_ad_client_task_files
+  include_tasks: "{{ item }}"
   with_fileglob:
     - main/*.yml
   tags:
     - always
+    - include_ad_client_task_files

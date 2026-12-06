@@ -2,22 +2,26 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Connman masked Stop @connman_masked
+      tags: connman_masked
       failed_when: false
       service:
         name: connman
         state: stopped
     - name: Connman masked Masked @connman_masked
+      tags: connman_masked
       failed_when: false
       service:
         name: connman
         masked: true
       notify: Networking restarted
     - name: Connman wait online masked Stop @connman_masked
+      tags: connman_masked
       failed_when: false
       service:
         name: connman-wait-online
         state: stopped
     - name: Connman wait online masked Masked @connman_masked
+      tags: connman_masked
       failed_when: false
       service:
         name: connman-wait-online
@@ -31,11 +35,13 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Packagekit masked Masked @packagekit_started
+      tags: packagekit_started
       failed_when: false
       systemd:
         name: packagekit
         masked: no
     - name: Packagekit masked Stopped @packagekit_started
+      tags: packagekit_started
       failed_when: false
       service:
         name: packagekit
@@ -48,11 +54,13 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Apt-daily.timer masked Stopped @apt_daily_masked
+      tags: apt_daily_masked
       failed_when: false
       service:
         name: apt-daily.timer
         state: stopped
     - name: Apt-daily.timer masked Masked @apt_daily_masked
+      tags: apt_daily_masked
       failed_when: false
       service:
         name: apt-daily.timer

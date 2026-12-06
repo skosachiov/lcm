@@ -2,6 +2,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set journald config ForwardToSyslog @set_journald_config
+      tags: set_journald_config
       lineinfile:
         create: true
         dest: /etc/systemd/journald.conf
@@ -9,6 +10,7 @@
         line: ForwardToSyslog=yes
         insertafter: [Journal]
     - name: Set journald config Compress @set_journald_config
+      tags: set_journald_config
       lineinfile:
         create: true
         dest: /etc/systemd/journald.conf
@@ -16,6 +18,7 @@
         line: Compress=yes
         insertafter: [Journal]
     - name: Set journald config Storage @set_journald_config
+      tags: set_journald_config
       lineinfile:
         create: true
         dest: /etc/systemd/journald.conf

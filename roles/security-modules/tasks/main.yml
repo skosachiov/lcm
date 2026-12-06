@@ -1,7 +1,9 @@
-- include_tasks: "{{ tasks_file }}"
+- name: Include security modules task files @include_security_modules_task_files
+  include_tasks: "{{ tasks_file }}"
   loop_control:
     loop_var: tasks_file
   with_fileglob:
     - main/*.yml
   tags:
     - always    
+    - include_security_modules_task_files

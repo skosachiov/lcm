@@ -1,9 +1,13 @@
-- include_tasks: roles/desktop/tasks/main/gnome-core.yml
+- name: Include GNOME core tasks @include_gnome_core_tasks
+  tags: include_gnome_core_tasks
+  include_tasks: roles/desktop/tasks/main/gnome-core.yml
 
-- include_tasks: "{{ tasks_file }}"
+- name: Include desktop task files @include_desktop_task_files
+  include_tasks: "{{ tasks_file }}"
   loop_control:
     loop_var: tasks_file
   with_fileglob:
     - main/*.yml
   tags:
     - always    
+    - include_desktop_task_files

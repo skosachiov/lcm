@@ -10,6 +10,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure third-party repos are disabled List dir @rm_third_party_repo
+      tags: rm_third_party_repo
       find:
         paths: /etc/apt/sources.list.d/
         recurse: no
@@ -27,6 +28,7 @@
       with_items: "{{ result.files }}"
       tags:
         - reportable
+        - rm_third_party_repo
   tags:
     - bl
     - ws

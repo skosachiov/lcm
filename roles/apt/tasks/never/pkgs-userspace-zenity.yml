@@ -2,6 +2,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Packages bash scripts Download @pkgs_bash_scripts
+      tags: pkgs_bash_scripts
       copy:
         dest: /usr/local/sbin/pkgs-download.sh
         content: |
@@ -15,6 +16,7 @@
           {% endif %}
         mode: 0755
     - name: Packages bash scripts Update @pkgs_bash_scripts
+      tags: pkgs_bash_scripts
       copy:
         dest: /usr/local/sbin/pkgs-upgrade.sh
         content: |
@@ -40,6 +42,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Packages bash scripts Download @pkgs_zenity_progress
+      tags: pkgs_zenity_progress
       copy:
         dest: /usr/local/bin/pkgs-download-progress.sh
         content: |
@@ -64,6 +67,7 @@
           fi
         mode: 0755
     - name: Packages bash scripts Update @pkgs_zenity_progress
+      tags: pkgs_zenity_progress
       copy:
         dest: /usr/local/bin/pkgs-upgrade-progress.sh
         content: |
@@ -95,6 +99,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Packages systemd services Copy download @pkgs_systemd_services
+      tags: pkgs_systemd_services
       copy:
         dest: /usr/lib/systemd/system/pkgs-download.service
         content: |
@@ -105,12 +110,14 @@
           ExecStart=/usr/local/sbin/pkgs-download.sh
         mode: 0644
     - name: Packages systemd services Copy download link @pkgs_systemd_services
+      tags: pkgs_systemd_services
       file:
         src: /usr/lib/systemd/system/pkgs-download.service
         dest: /usr/lib/systemd/system/dbus-org.freedesktop.pkgs_download.service
         state: link
       notify: Systemctl daemon reload
     - name: Packages systemd services Copy upgrade @pkgs_systemd_services
+      tags: pkgs_systemd_services
       copy:
         dest: /usr/lib/systemd/system/pkgs-upgrade.service
         content: |
@@ -121,6 +128,7 @@
           ExecStart=/usr/local/sbin/pkgs-upgrade.sh
         mode: 0644
     - name: Packages systemd services Copy upgrade link @pkgs_systemd_services
+      tags: pkgs_systemd_services
       file:
         src: /usr/lib/systemd/system/pkgs-upgrade.service
         dest: /usr/lib/systemd/system/dbus-org.freedesktop.pkgs_upgrade.service
@@ -134,6 +142,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Packages dbus services Copy download @pkgs_dbus_services
+      tags: pkgs_dbus_services
       copy:
         dest: /usr/share/dbus-1/system-services/org.freedesktop.pkgs_download.service
         content: |
@@ -143,6 +152,7 @@
           SystemdService=dbus-org.freedesktop.pkgs_download.service
         mode: 0644
     - name: Packages dbus services Copy upgrade @pkgs_dbus_services
+      tags: pkgs_dbus_services
       copy:
         dest: /usr/share/dbus-1/system-services/org.freedesktop.pkgs_upgrade.service
         content: |
@@ -159,6 +169,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Packages desktop files Copy download @pkgs_desktop_files
+      tags: pkgs_desktop_files
       copy:
         dest: /usr/share/applications/pkgs-download.desktop
         content: |
@@ -174,6 +185,7 @@
           Categories=System;
         mode: 0644
     - name: Packages desktop files Copy upgrade @pkgs_desktop_files
+      tags: pkgs_desktop_files
       copy:
         dest: /usr/share/applications/pkgs-upgrade.desktop
         content: |

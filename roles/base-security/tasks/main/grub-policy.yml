@@ -2,6 +2,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set grub2 password Hash focal @set_grub2_password
+      tags: set_grub2_password
       blockinfile:
         dest: /etc/grub.d/07_password
         block: |
@@ -12,6 +13,7 @@
         create: true
       notify: Update grub
     - name: Set grub2 password for Begin @set_grub2_password
+      tags: set_grub2_password
       lineinfile:
         dest: /etc/grub.d/10_linux
         line: 'CLASS="${CLASS} --unrestricted"'
@@ -21,6 +23,7 @@
         create: true
       notify: Update grub
     - name: Set grub2 password for Recovery @set_grub2_password
+      tags: set_grub2_password
       lineinfile:
         dest: /etc/grub.d/10_linux
         line: '    CLASS="--class gnu-linux --class gnu --class os"'
@@ -29,6 +32,7 @@
         create: true
       notify: Update grub
     - name: Set grub2 password for Recovery end @set_grub2_password
+      tags: set_grub2_password
       lineinfile:
         dest: /etc/grub.d/10_linux
         line: '    CLASS="--class gnu-linux --class gnu --class os --unrestricted"'
@@ -105,12 +109,14 @@
 - name: Set or unset unrestricted OS @set_unset_unrestricted_os
   ignore_errors: "{{ansible_check_mode}}"
   block:
-    - name: Find all of the files inside this directory
+    - name: Find all of the files inside this directory @find_grub_config_files
+      tags: find_grub_config_files
       find:
         paths: "/etc/grub.d/"
         patterns: "*_os-prober"
       register: result
     - name: Set or unset unrestricted OS Set @set_unset_unrestricted_os
+      tags: set_unset_unrestricted_os
       replace:
         path: "{{item.path}}"
         regexp: '(\-\-class os) \\'
@@ -119,6 +125,7 @@
       when: var_unrestricted_os
       with_items: "{{result.files}}"
     - name: Set or unset unrestricted OS Unset @set_unset_unrestricted_os
+      tags: set_unset_unrestricted_os
       replace:
         path: "{{item.path}}"
         regexp: '\-\-unrestricted'
@@ -136,6 +143,7 @@
 - name: Force changed when grub password file older than @grub_password_outdated
   block:
     - name: Find grub password file containing pbkdf2 hash @grub_password_outdated
+      tags: grub_password_outdated
       ansible.builtin.find:
         paths:
           - /etc/grub.d
@@ -145,6 +153,7 @@
       register: grub_pbkdf2_files
 
     - name: Stat grub password file @grub_password_outdated
+      tags: grub_password_outdated
       ansible.builtin.stat:
         path: "{{ item.path }}"
       loop: "{{ grub_pbkdf2_files.files }}"
@@ -159,6 +168,7 @@
       notify: Update grub
       tags:
         - reportable
+        - grub_password_outdated
   when: ansible_pkg_mgr == 'apt'
   tags:
     - bl
@@ -170,6 +180,7 @@
 - name: Ensure kernel cmdline arguments @grub_kernel_args
   block:
     - name: Read GRUB config @grub_kernel_args
+      tags: grub_kernel_args
       ignore_errors: "{{ansible_check_mode}}"
       slurp:
         src: "{{ var_grub_cmdline_file }}"
@@ -177,6 +188,7 @@
       failed_when: false
 
     - name: Compute managed keys @grub_kernel_args
+      tags: grub_kernel_args
       ignore_errors: "{{ansible_check_mode}}"
       set_fact:
         grub_managed_keys: >-
@@ -185,6 +197,7 @@
             | unique | list }}
 
     - name: Compute current cmdline @grub_kernel_args
+      tags: grub_kernel_args
       ignore_errors: "{{ansible_check_mode}}"
       set_fact:
         grub_current: >-
@@ -193,6 +206,7 @@
               + [''])[0] }}
 
     - name: Compute desired cmdline @grub_kernel_args
+      tags: grub_kernel_args
       ignore_errors: "{{ansible_check_mode}}"
       set_fact:
         grub_new_line: >-
@@ -227,6 +241,7 @@
       register: grub_updated
       tags:
         - reportable
+        - grub_kernel_args
 
     - name: Update GRUB boot config (Debian) @grub_kernel_args
       ignore_errors: "{{ansible_check_mode}}"
@@ -238,6 +253,7 @@
       changed_when: true
       tags:
         - reportable
+        - grub_kernel_args
 
     - name: Update GRUB boot config (RedHat) @grub_kernel_args
       ignore_errors: "{{ansible_check_mode}}"
@@ -249,6 +265,7 @@
       changed_when: true
       tags:
         - reportable
+        - grub_kernel_args
   tags:
     - bl
     - ws
@@ -258,10 +275,12 @@
 - name: Check active kernel cmdline arguments in /proc/cmdline @check_grub_kernel_args
   block:
     - name: Read /proc/cmdline @check_grub_kernel_args
+      tags: check_grub_kernel_args
       slurp:
         src: /proc/cmdline
       register: proc_cmdline_raw
     - name: Evaluate missing and forbidden args in /proc/cmdline @check_grub_kernel_args
+      tags: check_grub_kernel_args
       vars:
         active_tokens: "{{ (proc_cmdline_raw.content | b64decode).split() }}"
         present_list: "{{ var_grub_kernel_args_present | default([]) }}"
@@ -276,6 +295,7 @@
         or (cmdline_forbidden_args | length > 0)
       tags:
         - reportable
+        - check_grub_kernel_args
   tags:
     - bl
     - ws

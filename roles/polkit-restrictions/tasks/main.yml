@@ -42,6 +42,7 @@
   ignore_errors: true
   block:
     - name: Disable NetworkManager for user Disallow @nm_disallow_policy
+      tags: nm_disallow_policy
       ignore_errors: true # workaround for ubuntu 20.04
       xml:
         path: /usr/share/polkit-1/actions/org.freedesktop.NetworkManager.policy

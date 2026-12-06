@@ -2,10 +2,12 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Ensure rsyslog is installed @service_rsyslog_enabled
+      tags: service_rsyslog_enabled
       package:
         name: rsyslog
         state: present
     - name: Gather the package facts @service_rsyslog_enabled
+      tags: service_rsyslog_enabled
       package_facts:
         manager: auto
     - name: Enable service rsyslog @service_rsyslog_enabled
@@ -17,6 +19,7 @@
         - '"rsyslog" in ansible_facts.packages'
       tags:
         - reportable
+        - service_rsyslog_enabled
   tags:
     - bl
     - ws
@@ -41,6 +44,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Set rsyslog access to remote loghost Remove line @rsyslog_access_remote_loghost
+      tags: rsyslog_access_remote_loghost
       lineinfile:
         dest: /etc/rsyslog.conf
         regexp: ^\*\.\*
@@ -48,24 +52,28 @@
       notify: Rsyslog restarted
       when: not var_profile == "developer"
     - name: Set rsyslog access to remote loghost Replace @rsyslog_access_remote_loghost
+      tags: rsyslog_access_remote_loghost
       replace:
         path: /etc/rsyslog.conf
         regexp: ^user\.\*
         replace: '#user.*'
       notify: Rsyslog restarted
     - name: Set rsyslog access to remote loghost Replace @rsyslog_access_remote_loghost
+      tags: rsyslog_access_remote_loghost
       replace:
         path: /etc/rsyslog.conf
         regexp: ^#cron\.\*
         replace: 'cron.*'
       notify: Rsyslog restarted
     - name: Set rsyslog access to remote loghost Replace @rsyslog_access_remote_loghost
+      tags: rsyslog_access_remote_loghost
       replace:
         path: /etc/rsyslog.conf
         regexp: ^\*\.=info;\*\.=notice;\*\.=warn;
         replace: '*.=notice;*.=warn;'
       notify: Rsyslog restarted
     - name: Set rsyslog to remote loghost Block @rsyslog_access_remote_loghost
+      tags: rsyslog_access_remote_loghost
       blockinfile:
         dest: /etc/rsyslog.conf
         marker_begin: BEGIN_REMOTE
@@ -80,6 +88,7 @@
         state: "{{'present' if var_installation_type == 'workstation' else 'absent' }}"
       notify: Rsyslog restarted
     - name: Set rsyslog access to remote loghost Block @rsyslog_access_remote_loghost
+      tags: rsyslog_access_remote_loghost
       blockinfile:
         dest: /etc/rsyslog.conf
         marker_begin: BEGIN_AUDITD

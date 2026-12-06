@@ -2,12 +2,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Check non-unique gid Find @check_non_unique_gid
+      tags: check_non_unique_gid
       shell: cut -f 3 -d ":" /etc/group | sort | uniq -d
       failed_when: false
       check_mode: no
       register: result
       changed_when: false
     - name: Check non-unique gid Check @check_non_unique_gid
+      tags: check_non_unique_gid
       changed_when: true
       failed_when: false
       debug:
@@ -22,12 +24,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Check non-unique uid Find @check_non_unique_uid
+      tags: check_non_unique_uid
       shell: cut -f 3 -d ":" /etc/passwd | sort | uniq -d
       failed_when: false
       check_mode: no
       register: result
       changed_when: false
     - name: Check non-unique uid Check @check_non_unique_uid
+      tags: check_non_unique_uid
       changed_when: true
       failed_when: false
       debug:
@@ -42,12 +46,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Check non-unique group name Find @check_non_unique_group_name
+      tags: check_non_unique_group_name
       shell: cut -f 1 -d ":" /etc/group | sort | uniq -d
       failed_when: false
       check_mode: no
       register: result
       changed_when: false
     - name: Check non-unique group name Check @check_non_unique_group_name
+      tags: check_non_unique_group_name
       changed_when: true
       failed_when: false
       debug:
@@ -62,12 +68,14 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Check non-unique user name Find @check_non_unique_user_name
+      tags: check_non_unique_user_name
       shell: cut -f 1 -d ":" /etc/passwd | sort | uniq -d
       failed_when: false
       check_mode: no
       register: result
       changed_when: false
     - name: Check non-unique user name Check @check_non_unique_user_name
+      tags: check_non_unique_user_name
       changed_when: true
       failed_when: false
       debug:
@@ -82,6 +90,7 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Verify Only Root Has UID 0 Get list @only_root_has_uid_0
+      tags: only_root_has_uid_0
       command: awk -F ':' '($3 == "0") {print}' /etc/passwd
       changed_when: false
       check_mode: no
@@ -93,6 +102,7 @@
       when: items.stdout_lines|length > 1
       tags:
         - reportable
+        - only_root_has_uid_0
     - name: Verify Only Root Has UID 0 Root only @only_root_has_uid_0
       changed_when: true
       debug:
@@ -100,6 +110,7 @@
       when: items.stdout != "root:x:0:0:root:/root:/bin/bash"
       tags:
         - reportable
+        - only_root_has_uid_0
   tags:
     - bl
     - ws
@@ -111,16 +122,19 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Verify Only Root group Has GID 0 Get list @only_root_group_has_uid_0
+      tags: only_root_group_has_uid_0
       command: awk -F ':' '($3 == "0") {print}' /etc/group
       changed_when: false
       check_mode: no
       register: items
     - name: Verify Only Root group Has GID 0 Print result @only_root_group_has_uid_0
+      tags: only_root_group_has_uid_0
       changed_when: true
       debug:
         msg: "more than one group Has GID 0"
       when: items.stdout_lines|length > 1
     - name: Verify Only Root group Has GID 0 Root only @only_root_group_has_uid_0
+      tags: only_root_group_has_uid_0
       changed_when: true
       debug:
         msg: "no root group Has GID 0"

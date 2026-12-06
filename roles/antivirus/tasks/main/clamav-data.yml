@@ -1,7 +1,8 @@
 - name: Discover the latest clamav-data RPM URL @clamav_freshclam_latest
   when: var_clamav_data_rpm_url is not defined
   block:
-    - name: Fetch the EPEL directory listing (HTML)
+    - name: Fetch the EPEL directory listing (HTML) @fetch_epel_directory_listing
+      tags: fetch_epel_directory_listing
       ansible.builtin.uri:
         url: "{{ var_clamav_epel_dir_url }}"
         return_content: true
@@ -9,11 +10,13 @@
         status_code: 200
       check_mode: false
       register: epel_page
-    - name: Store the HTML body
+    - name: Store the HTML body @store_epel_directory_html
+      tags: store_epel_directory_html
       ansible.builtin.set_fact:
         epel_html: "{{ epel_page.content }}"
       when: epel_page.content is defined
-    - name: Extract (version, release) tuples for clamav-data
+    - name: Extract (version, release) tuples for clamav-data @extract_clamav_data_versions
+      tags: extract_clamav_data_versions
       ansible.builtin.set_fact:
         clamav_versions: >-
           {{
@@ -23,12 +26,14 @@
       when:
         - epel_html is defined
         - epel_html | length > 0
-    - name: Initialize latest version/release
+    - name: Initialize latest version/release @initialize_clamav_data_version
+      tags: initialize_clamav_data_version
       ansible.builtin.set_fact:
         latest_version: "0"
         latest_release: "0"
       when: clamav_versions is defined and clamav_versions | length > 0
-    - name: Determine the latest version/release
+    - name: Determine the latest version/release @find_latest_clamav_data_version
+      tags: find_latest_clamav_data_version
       ansible.builtin.set_fact:
         latest_version: "{{ item.0 }}"
         latest_release: "{{ item.1 }}"
@@ -38,7 +43,8 @@
           (item.0 is version(latest_version, '>'))
           or (item.0 == latest_version and (item.1 | int) > (latest_release | int))
         )
-    - name: Set var_clamav_data_rpm_url from the discovered version
+    - name: Set var_clamav_data_rpm_url from the discovered version @set_clamav_data_rpm_url
+      tags: set_clamav_data_rpm_url
       ansible.builtin.set_fact:
         var_clamav_data_rpm_url: >-
           {{ var_clamav_epel_dir_url }}clamav-data-{{ latest_version }}-{{ latest_release }}.el8.noarch.rpm
@@ -51,32 +57,38 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Clamav freshclam workaround Check files @clamav_freshclam_workaround
+      tags: clamav_freshclam_workaround
       stat:
         path: "/var/lib/clamav/main.cvd"
       register: result
     - name: Clamav freshclam workaround Rpm present @clamav_freshclam_workaround
+      tags: clamav_freshclam_workaround
       package:
         name:
           - rpm2cpio
         state: present
       when: not result.stat.exists
     - name: Clamav freshclam workaround Mkdir @clamav_freshclam_workaround
+      tags: clamav_freshclam_workaround
       file:
         path: /var/lib/clamav
         state: directory
         mode: 0755
       when: not result.stat.exists
     - name: Clamav freshclam workaround Download @clamav_freshclam_workaround
+      tags: clamav_freshclam_workaround
       get_url:
         url: "{{var_clamav_data_rpm_url}}"
         dest: /var/lib/clamav/
       when: not result.stat.exists
     - name: Clamav freshclam workaround Unpack @clamav_freshclam_workaround
+      tags: clamav_freshclam_workaround
       shell:
         cmd: "rpm2cpio /var/lib/clamav/{{var_clamav_data_rpm_url | basename}} | cpio -imd"
         chdir: "/"
       when: not result.stat.exists
     - name: Clamav freshclam workaround Remove rpm @clamav_freshclam_workaround
+      tags: clamav_freshclam_workaround
       file:
         path: "/var/lib/clamav/{{var_clamav_data_rpm_url | basename}}"
         state: absent

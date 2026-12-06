@@ -1,18 +1,21 @@
 - name: Install gnome-core @install_gnome_core
   block:
     - name: Install gnome-core @install_gnome_core
+      tags: install_gnome_core
       package:
         name:
           - gnome-core
         state: present
       when: ansible_os_family in ["Debian"]
     - name: Install GNOME on RHEL-based systems @install_gnome_core
+      tags: install_gnome_core
       dnf:
         name: "@Workstation"
         state: present
         allowerasing: true
       when: ansible_os_family in ['RedHat', 'Rocky']
     - name: Set default to graphical target @install_gnome_core
+      tags: install_gnome_core
       command: systemctl set-default graphical.target
   when:
     - var_preffered_desktop is defined

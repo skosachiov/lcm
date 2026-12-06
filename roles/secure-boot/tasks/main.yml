@@ -31,18 +31,22 @@
 - name: Get secure boot status @get_secure_boot_status
   ignore_errors: "{{ansible_check_mode}}"
   block:
-    - name: Check Secure Boot status with mokutil
+    - name: Check Secure Boot status with mokutil @check_secure_boot_status_with_mokutil
+      tags: check_secure_boot_status_with_mokutil
       command: mokutil --sb-state
       register: mokutil_output
       changed_when: false
-    - name: Set secure_boot variable
+    - name: Set secure_boot variable @set_secure_boot_variable
+      tags: set_secure_boot_variable
       set_fact:
         secure_boot_status: "{{ true if 'SecureBoot enabled' in mokutil_output.stdout else false }}"
-    - name: Get crypto luks device
+    - name: Get crypto luks device @get_crypto_luks_device
+      tags: get_crypto_luks_device
       changed_when: false
       command: blkid -t TYPE=crypto_LUKS -o device
       register: result
-    - name: Set crypto luks device
+    - name: Set crypto luks device @set_crypto_luks_device
+      tags: set_crypto_luks_device
       set_fact:
         crypto_luks_device: "{{result.stdout}}"
   when: var_secure_boot
@@ -54,16 +58,18 @@
 - name: Standard luks uuid @standard_luks_uuid
   ignore_errors: "{{ansible_check_mode}}"
   block:
-    - name: Get luks uuid
+    - name: Get luks uuid @get_luks_uuid
+      tags: get_luks_uuid
       changed_when: false
       command: blkid -t TYPE=crypto_LUKS -o value -s LABEL
       register: result
-    - name: Standard luks uuid
+    - name: Standard luks uuid @secure_boot_standard_luks_uuid
       shell: cryptsetup config --label storage_crypt {{crypto_luks_device}}
       when: result.stdout | trim != 'storage_crypt'
       tags:
         - reportable
-    - name: Standard luks crypttab
+        - secure_boot_standard_luks_uuid
+    - name: Standard luks crypttab @standard_luks_crypttab
       copy:
         dest: /etc/crypttab
         content: >
@@ -72,6 +78,7 @@
         mode: '0644'
       tags:
         - reportable
+        - standard_luks_crypttab
   when: var_secure_boot
   tags:
     - bl
@@ -81,13 +88,15 @@
 - name: Systemd partition unique guid @systemd_uniq_guid
   ignore_errors: "{{ ansible_check_mode }}"
   block:
-    - name: Set partition GUID facts
+    - name: Set partition GUID facts @set_partition_guid_facts
+      tags: set_partition_guid_facts
       set_fact:
         part_guid:
           - {'mount_point': '/', 'guid': '4f68bce3-e8cd-4db1-96e7-fbcaf984b709'}
           - {'mount_point': '/boot/efi', 'guid': 'c12a7328-f81f-11d2-ba4b-00a0c93ec93b'}
           - {'mount_point': '/boot', 'guid': 'bc13c2ff-59e6-4262-a352-b275fd6f7172'}
-    - name: Get device for each mount point
+    - name: Get device for each mount point @get_device_for_each_mount_point
+      tags: get_device_for_each_mount_point
       shell: >
         if [ "{{ item.mount_point }}" = "/" ]; then
           blkid -t TYPE=crypto_LUKS -o device;
@@ -97,7 +106,8 @@
       register: mount_devices
       loop: "{{ part_guid }}"
       changed_when: false
-    - name: Process each partition
+    - name: Process each partition @process_each_partition
+      tags: process_each_partition
       shell: |
         sgdisk -i "{{ item.stdout[-1] }}" "{{ item.stdout[:-2] if 'nvme' in item.stdout else item.stdout[:-1] }}" \
           | awk '/Partition unique GUID:/ {print $4}'
@@ -105,7 +115,8 @@
       loop: "{{ mount_devices.results }}"
       when: item.stdout != ""
       changed_when: false
-    - name: Change partition GUIDs if needed
+    - name: Change partition GUIDs if needed @change_partition_guids_if_needed
+      tags: change_partition_guids_if_needed
       command: |
         sgdisk --partition-guid={{ item.0.stdout[-1] }}:{{ item.0.item.guid }} \
           "{{ item.0.stdout[:-2] if 'nvme' in item.0.stdout else item.0.stdout[:-1] }}"
@@ -120,25 +131,31 @@
 
 - name: Secure boot keys are updated @sb_keys_are_updated
   block:
-    - name: Check PK
+    - name: Check PK @check_pk
+      tags: check_pk
       changed_when: false
       command: mokutil --pk
       register: result
-    - name: Update PK
+    - name: Update PK @update_pk
+      tags: update_pk
       command: efi-updatevar -f {{playbook_dir}}/assets/esl/PK.auth PK
       when: result.stdout | trim == ""
-    - name: Check KEK
+    - name: Check KEK @check_kek
+      tags: check_kek
       changed_when: false
       command: mokutil --kek
       register: result
-    - name: Update KEK
+    - name: Update KEK @update_kek
+      tags: update_kek
       command: efi-updatevar -f {{playbook_dir}}/assets/esl/KEK.auth KEK
       when: result.stdout | trim == ""
-    - name: Check DB
+    - name: Check DB @check_db
+      tags: check_db
       changed_when: false
       command: mokutil --db
       register: result
-    - name: Update DB
+    - name: Update DB @update_db
+      tags: update_db
       command: efi-updatevar -f {{playbook_dir}}/assets/esl/DB.auth db
       when: result.stdout | trim == ""
   when: var_secure_boot and not secure_boot_status
@@ -148,22 +165,25 @@
 
 - name: Download and extract uki @uki_download_and_extract
   block:
-    - name: Check if UKI file exists
+    - name: Check if UKI file exists @check_if_uki_file_exists
+      tags: check_if_uki_file_exists
       stat:
         path: /boot/efi/EFI/debian/{{var_uki_filename}}
       register: uki_file
-    - name: Check if SB file exists
+    - name: Check if SB file exists @check_if_sb_file_exists
+      tags: check_if_sb_file_exists
       stat:
         path: /usr/lib/systemd/boot/efi/systemd-bootx64-signed.efi
       register: sb_file
-    - name: Download and extract artifact
+    - name: Download and extract artifact @download_and_extract_artifact
+      tags: download_and_extract_artifact
       shell:
         cmd: |
           curl -L -H "Authorization: token {{var_token_head}}{{var_token_tail}}" \
             "{{var_uki_artifact}}" -o /tmp/artifact.zip \
             && unzip -o /tmp/artifact.zip -d /tmp/artifact/
       when: not uki_file.stat.exists or not sb_file.stat.exists
-    - name: Copy UKI file to EFI
+    - name: Copy UKI file to EFI @copy_uki_file_to_efi
       copy:
         src: /tmp/artifact/linux-signed.uki
         dest: /boot/efi/EFI/debian/{{var_uki_filename}}
@@ -172,7 +192,8 @@
       when: not uki_file.stat.exists
       tags:
         - reportable
-    - name: Copy BOOTX64.CSV
+        - copy_uki_file_to_efi
+    - name: Copy BOOTX64.CSV @copy_bootx64_csv
       copy:
         dest: /boot/efi/EFI/debian/BOOTX64.CSV
         content: |
@@ -181,7 +202,8 @@
       when: not uki_file.stat.exists
       tags:
         - reportable
-    - name: Copy SB file to EFI
+        - copy_bootx64_csv
+    - name: Copy SB file to EFI @copy_sb_file_to_efi
       copy:
         src: /tmp/artifact/systemd-bootx64-signed.efi
         dest: /usr/lib/systemd/boot/efi/{{ item }}
@@ -193,7 +215,8 @@
         - systemd-bootx64.efi
       tags:
         - reportable
-    - name: Copy systemd-boot file to EFI
+        - copy_sb_file_to_efi
+    - name: Copy systemd-boot file to EFI @copy_systemd_boot_file_to_efi
       copy:
         src: /usr/lib/systemd/boot/efi/systemd-bootx64-signed.efi
         dest: /boot/efi/EFI/systemd/systemd-bootx64.efi
@@ -201,6 +224,7 @@
         mode: '0600'
       tags:
         - reportable
+        - copy_systemd_boot_file_to_efi
   when: var_secure_boot
   tags:
     - bl
@@ -209,15 +233,17 @@
 
 - name: UKI from systemd-boot @uki_from_systemd_boot
   block:
-    - name: Systemd-boot is installed
+    - name: Systemd-boot is installed @systemd_boot_is_installed
+      tags: systemd_boot_is_installed
       package:
         name:
           - systemd-boot
-    - name: Ensure directory exists
+    - name: Ensure directory exists @ensure_efi_loader_directory
+      tags: ensure_efi_loader_directory
       file:
         path: /boot/efi/loader/entries
         state: directory
-    - name: Systemd-boot config
+    - name: Systemd-boot config @systemd_boot_config
       copy:
         dest: /boot/efi/loader/entries/uki.conf
         content: |
@@ -225,7 +251,8 @@
           efi /EFI/debian/{{var_uki_filename}}
       tags:
         - reportable
-    - name: Systemd-boot loader config
+        - systemd_boot_config
+    - name: Systemd-boot loader config @systemd_boot_loader_config
       copy:
         dest: /boot/efi/loader/loader.conf
         content: |
@@ -235,7 +262,8 @@
       register: result
       tags:
         - reportable
-    - name: Systemd-boot install record and default
+        - systemd_boot_loader_config
+    - name: Systemd-boot install record and default @systemd_boot_install_record_and_default
       shell: |
         efibootmgr | grep -oP '^Boot\K00[0-9A-F]+' | xargs -I {} efibootmgr -b {} -B
         bootctl install
@@ -244,6 +272,7 @@
       when: result.changed
       tags:
         - reportable
+        - systemd_boot_install_record_and_default
   when: var_secure_boot
   tags:
     - bl
@@ -252,31 +281,37 @@
 
 - name: Create recovery @create_recovery_key
   block:
-    - name: Check recovery key exists
+    - name: Check recovery key exists @check_plaintext_recovery_key_exists
+      tags: check_plaintext_recovery_key_exists
       stat:
         path: "{{var_crypt_recovery_key}}"
       register: result
-    - name: Create recovery key
+    - name: Create recovery key @secure_boot_create_recovery_key
+      tags: secure_boot_create_recovery_key
       shell: |
         systemd-cryptenroll --recovery-key \
           --unlock-key-file={{var_crypt_unlock_key_file}} {{crypto_luks_device}} > {{var_crypt_recovery_key}}
       when: not result.stat.exists
-    - name: Ensure recovery key permissions
+    - name: Ensure recovery key permissions @ensure_recovery_key_permissions
+      tags: ensure_recovery_key_permissions
       file:
         path: "{{var_crypt_recovery_key}}"
         mode: "0600"
         owner: root
         group: root
-    - name: Check recovery key exists
+    - name: Check recovery key exists @check_encrypted_recovery_key_exists
+      tags: check_encrypted_recovery_key_exists
       stat:
         path: /boot/efi/recovery-key.gpg
       register: result
-    - name: Download gpg asc
+    - name: Download gpg asc @download_gpg_asc
+      tags: download_gpg_asc
       get_url:
         url: "{{var_sec_officer_pubkey}}"
         dest: /tmp/sample-pubkey.asc
       when: not result.stat.exists
-    - name: Encrypt gpg
+    - name: Encrypt gpg @encrypt_gpg
+      tags: encrypt_gpg
       shell: |
         gpg --batch --encrypt --recipient-file /tmp/sample-pubkey.asc \
           --output /boot/efi/recovery-key.gpg < /root/recovery-key.strong;
@@ -288,21 +323,24 @@
 
 - name: Cryptenroll if uki installed @uki_cryptenroll
   block:
-    - name: Check cryptsetup status hash pcrs
+    - name: Check cryptsetup status hash pcrs @check_cryptsetup_status_hash_pcrs
+      tags: check_cryptsetup_status_hash_pcrs
       changed_when: false
       failed_when: false
       shell: |
         cryptsetup luksDump {{crypto_luks_device}} \
           | grep -q "tpm2-hash-pcrs:\s*{{var_cryptenroll_tpm2_pcrs.split(':')[0]}}$"
       register: result_hash
-    - name: Check cryptsetup status pubkey
+    - name: Check cryptsetup status pubkey @check_cryptsetup_status_pubkey
+      tags: check_cryptsetup_status_pubkey
       changed_when: false
       failed_when: false
       shell: |
         cryptsetup luksDump {{crypto_luks_device}} \
           | grep -q "tpm2-pubkey-pcrs:\s*{{var_cryptenroll_tpm2_pubkey_pcrs}}$"
       register: result_pubkey
-    - name: Copy tpm2 public key from the playbook's files directory
+    - name: Copy tpm2 public key from the playbook's files directory @copy_tpm2_public_key
+      tags: copy_tpm2_public_key
       copy:
         src: "{{playbook_dir}}/assets/esl/{{item}}"
         dest: /etc/systemd/{{item}}
@@ -313,7 +351,7 @@
       with_items:
         - tpm2-pcr-public-key-initrd.pem
         - tpm2-pcr-public-key-system.pem
-    - name: Systemd cryptenroll
+    - name: Systemd cryptenroll @systemd_cryptenroll
       shell: |
         systemd-cryptenroll --unlock-key-file=/root/unlock-key-file.weak \
           --wipe-slot=tpm2 --tpm2-device=auto \
@@ -326,6 +364,7 @@
       when: result_hash.rc != 0 or result_pubkey.rc != 0
       tags:
         - reportable
+        - systemd_cryptenroll
   when: secure_boot_status
   tags:
     - bl
@@ -335,9 +374,11 @@
 - name: Post cryptenroll task @post_cryptenroll_task
   block:
     - name: Post cryptenroll task @post_cryptenroll_task
+      tags: post_cryptenroll_task
       include_role:
         name: ansible-client
     - name: Reboot system @post_cryptenroll_task
+      tags: post_cryptenroll_task
       shell: wall "System rebooting for maintenance"; sleep 60; rm -fr /root/.ansible/pull; reboot;
   when: secure_boot_status and result_hash.rc == 0 and result_pubkey.rc == 0
   tags:
@@ -347,17 +388,20 @@
 - name: Grub absent @grub_absent
   ignore_errors: "{{ansible_check_mode}}"
   block:
-    - name: Get first boot
+    - name: Get first boot @get_current_boot_entry_for_grub_removal
+      tags: get_current_boot_entry_for_grub_removal
       shell: efibootmgr | grep '^BootCurrent' | cut -f 2 -d ' '
       register: current_boot_entry
       failed_when: false
       changed_when: false
-    - name: Get systemd-boot entry
+    - name: Get systemd-boot entry @get_systemd_boot_entry_for_grub_removal
+      tags: get_systemd_boot_entry_for_grub_removal
       shell: efibootmgr | grep -i {{var_systemd_boot_filename}} | grep -Po "^Boot\K00[0-9A-F]+"
       register: systemd_boot_boot_entry
       failed_when: false
       changed_when: false
-    - name: Remove packages
+    - name: Remove packages @remove_grub_and_shim_packages
+      tags: remove_grub_and_shim_packages
       package:
         name:
           - shim-signed
@@ -370,13 +414,15 @@
         state: absent
       register: result
       when: current_boot_entry.stdout | trim == systemd_boot_boot_entry.stdout | trim
-    - name: Remove grub efi entry get entry
+    - name: Remove grub efi entry get entry @remove_grub_efi_entry_get_entry
+      tags: remove_grub_efi_entry_get_entry
       shell: efibootmgr | grep -i grubx64 | grep -Po "^Boot\K00[0-9A-F]+"
       register: grub_boot_entries
       failed_when: false
       changed_when: false
       when: result.changed
-    - name: Remove grub efi entry remove entry
+    - name: Remove grub efi entry remove entry @remove_grub_efi_entry_remove_entry
+      tags: remove_grub_efi_entry_remove_entry
       shell: efibootmgr -b {{ item }} -B
       loop: "{{ grub_boot_entries.stdout_lines }}"
       when:
@@ -390,30 +436,36 @@
 
 - name: Add systemd-boot to EFI boot entries @add_systemd_boot_to_efi
   block:
-    - name: Get first boot
+    - name: Get first boot @get_first_boot_order_entry
+      tags: get_first_boot_order_entry
       shell: efibootmgr | grep '^BootOrder' | cut -f 2 -d ' ' | cut -f 1 -d ','
       register: first_boot_entry
       failed_when: false
       changed_when: false
-    - name: Get systemd-boot entry
+    - name: Get systemd-boot entry @find_existing_systemd_boot_entry
+      tags: find_existing_systemd_boot_entry
       shell: efibootmgr | grep -i {{var_systemd_boot_filename}} | grep -Po "^Boot\K00[0-9A-F]+"
       register: systemd_boot_boot_entry
       failed_when: false
       changed_when: false
-    - name: Get efi device
+    - name: Get efi device @get_efi_device
+      tags: get_efi_device
       command: findmnt -n -o SOURCE /boot/efi
       changed_when: false
       register: efi_device
-    - name: Add systemd-boot to EFI boot entries
+    - name: Add systemd-boot to EFI boot entries @install_missing_systemd_boot_entry
+      tags: install_missing_systemd_boot_entry
       command: bootctl install
       notify: Reboot system
       when: systemd_boot_boot_entry.stdout | trim == ""
-    - name: Get systemd-boot entry
+    - name: Get systemd-boot entry @find_installed_systemd_boot_entry
+      tags: find_installed_systemd_boot_entry
       shell: efibootmgr | grep -i {{var_systemd_boot_filename}} | grep -Po "^Boot\K00[0-9A-F]+"
       register: systemd_boot_boot_entry
       failed_when: false
       changed_when: false
-    - name: First boot systemd-boot
+    - name: First boot systemd-boot @first_boot_systemd_boot
+      tags: first_boot_systemd_boot
       command: efibootmgr -o {{systemd_boot_boot_entry.stdout}}
       notify: Reboot system
       when:
@@ -426,10 +478,12 @@
 # Debug only, do not use in production environments
 - name: Show recovery key @show_recovery_key
   block:
-    - name: Read recovery key
+    - name: Read recovery key @read_recovery_key
+      tags: read_recovery_key
       command: cat {{var_crypt_recovery_key}}
       register: result
-    - name: Set recovery key as a boot title
+    - name: Set recovery key as a boot title @set_recovery_key_as_a_boot_title
+      tags: set_recovery_key_as_a_boot_title
       copy:
         dest: /boot/efi/loader/entries/uki.conf
         content: |

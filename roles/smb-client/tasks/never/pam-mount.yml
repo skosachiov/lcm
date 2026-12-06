@@ -1,24 +1,28 @@
-- name: Set pam_mount volume definitions
+- name: Set pam_mount volume definitions @set_pam_mount_volume
   block:
-    - name: Set pam_mount volume definitions Package present
+    - name: Set pam_mount volume definitions Package present @install_pam_mount
+      tags: install_pam_mount
       package:
         name: libpam-mount
         state: present
-    - name: Set pam_mount volume definitions Common-auth
+    - name: Set pam_mount volume definitions Common-auth @configure_pam_mount_auth
+      tags: configure_pam_mount_auth
       lineinfile:
         create: true
         dest: /etc/pam.d/common-auth
         regexp: ^\s*auth\s*optional\s*pam_mount.so
         line: auth optional pam_mount.so
         insertafter: EOF
-    - name: Set pam_mount volume definitions Common-session
+    - name: Set pam_mount volume definitions Common-session @configure_pam_mount_session
+      tags: configure_pam_mount_session
       lineinfile:
         create: true
         dest: /etc/pam.d/common-session
         regexp: ^\s*session\s*optional\s*pam_mount.so
         line: session optional pam_mount.so
         insertafter: EOF
-    - name: Set pam_mount volume definitions Volume dfs
+    - name: Set pam_mount volume definitions Volume dfs @configure_pam_mount_dfs_volume
+      tags: configure_pam_mount_dfs_volume
       blockinfile:
         dest: /etc/security/pam_mount.conf.xml
         marker: "<!-- {mark} ANSIBLE MANAGED BLOCK {{item.dir}} -->"

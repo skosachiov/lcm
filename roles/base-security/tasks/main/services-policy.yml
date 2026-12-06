@@ -1,8 +1,9 @@
 - name: Ensure forbidden services are stopped and disabled @forbidden_services
   block:
-    - name: Populate service facts
+    - name: Populate service facts @populate_service_facts
+      tags: populate_service_facts
       ansible.builtin.service_facts:
-    - name: Stop and disable forbidden services
+    - name: Stop and disable forbidden services @stop_and_disable_forbidden_services
       ansible.builtin.service:
         name: "{{ item }}"
         state: stopped
@@ -12,6 +13,7 @@
       when: item in ansible_facts.services or (item ~ '.service') in ansible_facts.services
       tags:
         - reportable
+        - stop_and_disable_forbidden_services
   when: var_installation_type not in ["server", "distribution-point"]
   tags:
     - bl
