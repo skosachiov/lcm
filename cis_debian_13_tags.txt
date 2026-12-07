@@ -1,0 +1,343 @@
+@cramfs_absent	Ensure cramfs kernel module is not available
+@freevxfs_absent	Ensure freevxfs kernel module is not available
+@hfs_absent	Ensure hfs kernel module is not available
+@hfsplus_absent	Ensure hfsplus kernel module is not available
+@jffs2_absent	Ensure jffs2 kernel module is not available
+@overlay_absent	Ensure overlay kernel module is not available
+@squashfs_absent	Ensure squashfs kernel module is not available
+@udf_absent	Ensure udf kernel module is not available
+@firewire_core_absent	Ensure firewire-core kernel module is not available
+@usb_storage_absent	Ensure usb-storage kernel module is not available
+@unused_fs_modules_absent	Ensure unused filesystems kernel modules are not available
+@tmp_tmpfs_or_partition	Ensure /tmp is tmpfs or a separate partition
+@tmp_nodev	Ensure nodev option set on /tmp partition
+@tmp_nosuid	Ensure nosuid option set on /tmp partition
+@tmp_noexec	Ensure noexec option set on /tmp partition
+@shm_tmpfs_or_partition	Ensure /dev/shm is tmpfs or a separate partition
+@shm_nodev	Ensure nodev option set on /dev/shm partition
+@shm_nosuid	Ensure nosuid option set on /dev/shm partition
+@shm_noexec	Ensure noexec option set on /dev/shm partition
+@home_separate_partition	Ensure separate partition exists for /home
+@home_nodev	Ensure nodev option set on /home partition
+@home_nosuid	Ensure nosuid option set on /home partition
+@var_separate_partition	Ensure separate partition exists for /var
+@var_nodev	Ensure nodev option set on /var partition
+@var_nosuid	Ensure nosuid option set on /var partition
+@var_tmp_separate_partition	Ensure separate partition exists for /var/tmp
+@var_tmp_nodev	Ensure nodev option set on /var/tmp partition
+@var_tmp_nosuid	Ensure nosuid option set on /var/tmp partition
+@var_tmp_noexec	Ensure noexec option set on /var/tmp partition
+@var_log_separate_partition	Ensure separate partition exists for /var/log
+@var_log_nodev	Ensure nodev option set on /var/log partition
+@var_log_nosuid	Ensure nosuid option set on /var/log partition
+@var_log_noexec	Ensure noexec option set on /var/log partition
+@var_log_audit_separate	Ensure separate partition exists for /var/log/audit
+@var_log_audit_nodev	Ensure nodev option set on /var/log/audit partition
+@var_log_audit_nosuid	Ensure nosuid option set on /var/log/audit partition
+@var_log_audit_noexec	Ensure noexec option set on /var/log/audit partition
+@apt_signed_by	Ensure the source.list and .source files use the Signed-By option
+@apt_weak_deps	Ensure weak dependencies are configured
+@apt_gpg_key_access	Ensure access to gpg key files are configured
+@apt_trusted_gpg_access	Ensure access to /etc/apt/trusted.gpg.d directory is configured
+@apt_auth_conf_dir_access	Ensure access to /etc/apt/auth.conf.d directory is configured
+@apt_auth_conf_files_access	Ensure access to files in the /etc/apt/auth.conf.d/ directory is configured
+@apt_keyrings_access	Ensure access to /usr/share/keyrings directory is configured
+@apt_sources_dir_access	Ensure access to /etc/apt/sources.list.d directory is configured
+@apt_sources_files_access	Ensure access to files in /etc/apt/sources.list.d are configured
+@security_updates_installed	Ensure updates, patches, and additional security software are installed
+@apparmor_present	Ensure apparmor packages are installed
+@apparmor_enabled	Ensure AppArmor is enabled
+@apparmor_profiles_enforcing	Ensure all AppArmor Profiles are enforcing
+@apparmor_unpriv_restrict	Ensure apparmor_restrict_unprivileged_unconfined is enabled
+@bootloader_password	Ensure bootloader password is set
+@bootloader_cfg_access	Ensure access to bootloader config is configured
+@fs_protected_hardlinks	Ensure fs.protected_hardlinks is configured
+@fs_protected_symlinks	Ensure fs.protected_symlinks is configured
+@yama_ptrace_scope	Ensure kernel.yama.ptrace_scope is configured
+@fs_suid_dumpable	Ensure fs.suid_dumpable is configured
+@kernel_dmesg_restrict	Ensure kernel.dmesg_restrict is configured
+@prelink_absent	Ensure prelink is not installed
+@automatic_error_reporting	Ensure Automatic Error Reporting is configured
+@kernel_kptr_restrict	Ensure kernel.kptr_restrict is configured
+@kernel_randomize_va	Ensure kernel.randomize_va_space is configured
+@yama_ptrace_scope_dup	Ensure kernel.yama.ptrace_scope is configured
+@core_file_size	Ensure core file size is configured
+@coredump_processsizemax	Ensure systemd-coredump ProcessSizeMax is configured
+@coredump_storage	Ensure systemd-coredump Storage is configured
+@motd_config	Ensure /etc/motd is configured
+@issue_config	Ensure /etc/issue is configured
+@issue_net_config	Ensure /etc/issue.net is configured
+@motd_access	Ensure access to /etc/motd is configured
+@issue_access	Ensure access to /etc/issue is configured
+@issue_net_access	Ensure access to /etc/issue.net is configured
+@gdm_absent	Ensure GDM is removed
+@gdm_login_banner	Ensure GDM login banner is configured
+@gdm_disable_user_list	Ensure GDM disable-user-list option is enabled
+@gdm_screen_lock_idle	Ensure GDM screen locks when the user is idle
+@gdm_screen_lock_fixed	Ensure GDM screen locks cannot be overridden
+@gdm_automount_off	Ensure GDM automatic mounting of removable media is disabled
+@gdm_automount_fixed	Ensure GDM disabling automatic mounting of removable media is not overridden
+@gdm_autorun_never	Ensure GDM autorun-never is enabled
+@gdm_autorun_fixed	Ensure GDM autorun-never is not overridden
+@xdmcp_off	Ensure XDMCP is not enabled
+@xwayland_config	Ensure Xwayland is configured
+@autofs_absent	Ensure autofs services are not in use
+@avahi_absent	Ensure avahi daemon services are not in use
+@dhcp_server_absent	Ensure dhcp server services are not in use
+@dns_server_absent	Ensure dns server services are not in use
+@dnsmasq_absent	Ensure dnsmasq services are not in use
+@ftp_server_absent	Ensure ftp server services are not in use
+@ldap_server_absent	Ensure ldap server services are not in use
+@message_access_absent	Ensure message access server services are not in use
+@nfs_server_absent	Ensure network file system services are not in use
+@nis_server_absent	Ensure nis server services are not in use
+@print_server_absent	Ensure print server services are not in use
+@rpcbind_absent	Ensure rpcbind services are not in use
+@rsync_absent	Ensure rsync services are not in use
+@samba_server_absent	Ensure samba file server services are not in use
+@snmp_absent	Ensure snmp services are not in use
+@telnet_server_absent	Ensure telnet-server services are not in use
+@tftp_server_absent	Ensure tftp server services are not in use
+@web_proxy_absent	Ensure web proxy server services are not in use
+@web_server_absent	Ensure web server services are not in use
+@xinetd_absent	Ensure xinetd services are not in use
+@x_server_absent	Ensure X window server services are not in use
+@mta_local_only	Ensure mail transfer agents are configured for local-only mode
+@approved_listeners	Ensure only approved services are listening on a network interface
+@nis_client_absent	Ensure nis client is not installed
+@rsh_client_absent	Ensure rsh client is not installed
+@talk_client_absent	Ensure talk client is not installed
+@telnet_client_absent	Ensure telnet client is not installed
+@ldap_client_absent	Ensure ldap client is not installed
+@ftp_client_absent	Ensure ftp client is not installed
+@single_time_daemon	Ensure a single time synchronization daemon is in use
+@timesyncd_authorized	Ensure systemd-timesyncd configured with authorized timeserver
+@timesyncd_running	Ensure systemd-timesyncd is enabled and running
+@chrony_authorized	Ensure chrony is configured with authorized timeserver
+@chrony_user_chrony	Ensure chrony is running as user _chrony
+@chrony_running	Ensure chrony is enabled and running
+@cron_active	Ensure cron daemon is enabled and active
+@etc_crontab_access	Ensure access to /etc/crontab is configured
+@cron_hourly_access	Ensure access to /etc/cron.hourly is configured
+@cron_daily_access	Ensure access to /etc/cron.daily is configured
+@cron_weekly_access	Ensure access to /etc/cron.weekly is configured
+@cron_monthly_access	Ensure access to /etc/cron.monthly is configured
+@cron_yearly_access	Ensure access to /etc/cron.yearly is configured
+@cron_d_access	Ensure access to /etc/cron.d is configured
+@crontab_cmd_access	Ensure access to crontab is configured
+@at_access	Ensure access to at is configured
+@ipv6_status_known	Ensure IPv6 status is identified
+@wireless_absent	Ensure wireless interfaces are not available
+@bluetooth_absent	Ensure bluetooth services are not in use
+@atm_absent	Ensure atm kernel module is not available
+@can_absent	Ensure can kernel module is not available
+@dccp_absent	Ensure dccp kernel module is not available
+@rds_absent	Ensure rds kernel module is not available
+@sctp_absent	Ensure sctp kernel module is not available
+@tipc_absent	Ensure tipc kernel module is not available
+@ipv4_ip_forward	Ensure net.ipv4.ip_forward is configured
+@ipv4_all_forwarding	Ensure net.ipv4.conf.all.forwarding is configured
+@ipv4_default_forwarding	Ensure net.ipv4.conf.default.forwarding is configured
+@ipv4_all_send_redirects	Ensure net.ipv4.conf.all.send_redirects is configured
+@ipv4_default_send_redirects	Ensure net.ipv4.conf.default.send_redirects is configured
+@ipv4_icmp_bogus_err	Ensure net.ipv4.icmp_ignore_bogus_error_responses is configured
+@ipv4_icmp_bcast_ignore	Ensure net.ipv4.icmp_echo_ignore_broadcasts is configured
+@ipv4_all_accept_redirects	Ensure net.ipv4.conf.all.accept_redirects is configured
+@ipv4_default_accept_redirects	Ensure net.ipv4.conf.default.accept_redirects is configured
+@ipv4_all_secure_redirects	Ensure net.ipv4.conf.all.secure_redirects is configured
+@ipv4_default_secure_redirects	Ensure net.ipv4.conf.default.secure_redirects is configured
+@ipv4_all_rp_filter	Ensure net.ipv4.conf.all.rp_filter is configured
+@ipv4_default_rp_filter	Ensure net.ipv4.conf.default.rp_filter is configured
+@ipv4_all_accept_source_route	Ensure net.ipv4.conf.all.accept_source_route is configured
+@ipv4_def_accept_source_route	Ensure net.ipv4.conf.default.accept_source_route is configured
+@ipv4_all_log_martians	Ensure net.ipv4.conf.all.log_martians is configured
+@ipv4_default_log_martians	Ensure net.ipv4.conf.default.log_martians is configured
+@ipv4_tcp_syncookies	Ensure net.ipv4.tcp_syncookies is configured
+@ipv6_all_forwarding	Ensure net.ipv6.conf.all.forwarding is configured
+@ipv6_default_forwarding	Ensure net.ipv6.conf.default.forwarding is configured
+@ipv6_all_accept_redirects	Ensure net.ipv6.conf.all.accept_redirects is configured
+@ipv6_default_accept_redirects	Ensure net.ipv6.conf.default.accept_redirects is configured
+@ipv6_all_accept_source_route	Ensure net.ipv6.conf.all.accept_source_route is configured
+@ipv6_def_accept_source_route	Ensure net.ipv6.conf.default.accept_source_route is configured
+@ipv6_all_accept_ra	Ensure net.ipv6.conf.all.accept_ra is configured
+@ipv6_default_accept_ra	Ensure net.ipv6.conf.default.accept_ra is configured
+@ufw_present	Ensure ufw is installed
+@ufw_service	Ensure ufw service is configured
+@ufw_incoming_default	Ensure ufw incoming default is configured
+@ufw_outgoing_default	Ensure ufw outgoing default is configured
+@ufw_routed_default	Ensure ufw routed default is configured
+@sshd_config_access	Ensure access to /etc/ssh/sshd_config is configured
+@ssh_private_key_access	Ensure access to SSH private host key files is configured
+@ssh_public_key_access	Ensure access to SSH public host key files is configured
+@sshd_access	Ensure sshd access is configured
+@sshd_banner	Ensure sshd Banner is configured
+@sshd_ciphers	Ensure sshd Ciphers are configured
+@sshd_clientalive	Ensure sshd ClientAliveInterval and ClientAliveCountMax are configured
+@sshd_disable_forwarding	Ensure sshd DisableForwarding is enabled
+@sshd_gssapi_disabled	Ensure sshd GSSAPIAuthentication is disabled
+@sshd_hostbased_disabled	Ensure sshd HostbasedAuthentication is disabled
+@sshd_ignore_rhosts	Ensure sshd IgnoreRhosts is enabled
+@sshd_kex_algorithms	Ensure sshd KexAlgorithms is configured
+@sshd_pq_kex	Ensure sshd post-quantum cryptography key exchange algorithms are configured
+@sshd_login_grace_time	Ensure sshd LoginGraceTime is configured
+@sshd_loglevel	Ensure sshd LogLevel is configured
+@sshd_macs	Ensure sshd MACs are configured
+@sshd_max_auth_tries	Ensure sshd MaxAuthTries is configured
+@sshd_max_sessions	Ensure sshd MaxSessions is configured
+@sshd_max_startups	Ensure sshd MaxStartups is configured
+@sshd_no_empty_passwords	Ensure sshd PermitEmptyPasswords is disabled
+@sshd_no_root_login	Ensure sshd PermitRootLogin is disabled
+@sshd_no_user_env	Ensure sshd PermitUserEnvironment is disabled
+@sshd_use_pam	Ensure sshd UsePAM is enabled
+@sudo_present	Ensure sudo is installed
+@sudo_use_pty	Ensure sudo commands use pty
+@sudo_logfile	Ensure sudo log file exists
+@sudo_password_required	Ensure users must provide password for escalation
+@sudo_reauth_enabled	Ensure re-authentication for privilege escalation is not disabled globally
+@sudo_timestamp_timeout	Ensure sudo timestamp_timeout is configured
+@su_restricted	Ensure access to the su command is restricted
+@pam_latest	Ensure latest version of pam is installed
+@libpam_modules_latest	Ensure latest version of libpam-modules is installed
+@libpam_pwquality_latest	Ensure latest version of libpam-pwquality is installed
+@pam_unix_enabled	Ensure pam_unix module is enabled
+@pam_faillock_enabled	Ensure pam_faillock module is enabled
+@pam_pwquality_enabled	Ensure pam_pwquality module is enabled
+@pam_pwhistory_enabled	Ensure pam_pwhistory module is enabled
+@faillock_lockout	Ensure password failed attempts lockout is configured
+@faillock_unlock_time	Ensure password unlock time is configured
+@faillock_root_lockout	Ensure password failed attempts lockout includes root account
+@pwquality_changed_chars	Ensure password number of changed characters is configured
+@pwquality_min_length	Ensure password length is configured
+@pwquality_complexity	Ensure password complexity is configured
+@pwquality_repeat_chars	Ensure password same consecutive characters is configured
+@pwquality_sequence_chars	Ensure password maximum sequential characters is configured
+@pwquality_dictionary	Ensure password dictionary check is enabled
+@pwquality_enforced	Ensure password quality checking is enforced
+@pwquality_root_enforced	Ensure password quality is enforced for the root user
+@pwhistory_remember	Ensure password history remember is configured
+@pwhistory_root	Ensure password history is enforced for the root user
+@pwhistory_use_authtok	Ensure pam_pwhistory includes use_authtok
+@pam_unix_no_nullok	Ensure pam_unix does not include nullok
+@pam_unix_no_remember	Ensure pam_unix does not include remember
+@pam_unix_strong_hash	Ensure pam_unix includes a strong password hashing algorithm
+@pam_unix_use_authtok	Ensure pam_unix includes use_authtok
+@passwd_expiration	Ensure password expiration is configured
+@passwd_min_days	Ensure minimum password days is configured
+@passwd_warn_days	Ensure password expiration warning days is configured
+@passwd_strong_hash	Ensure strong password hashing algorithm is configured
+@passwd_inactive_lock	Ensure inactive password lock is configured
+@passwd_last_change_past	Ensure all users last password change date is in the past
+@root_only_uid0	Ensure root is the only UID 0 account
+@root_only_gid0	Ensure root is the only GID 0 account
+@root_only_gid0_group	Ensure group root is the only GID 0 group
+@root_access_controlled	Ensure root account access is controlled
+@root_path_integrity	Ensure root path integrity
+@root_umask	Ensure root user umask is configured
+@system_accts_no_shell	Ensure system accounts do not have a valid login shell
+@invalid_shell_accts_locked	Ensure accounts without a valid login shell are locked
+@nologin_not_in_shells	Ensure nologin is not listed in /etc/shells
+@shell_timeout	Ensure default user shell timeout is configured
+@default_umask	Ensure default user umask is configured
+@journald_active	Ensure journald service is active
+@journald_log_access	Ensure journald log file access is configured
+@journald_log_rotation	Ensure journald log file rotation is configured
+@journald_no_forward_syslog	Ensure journald ForwardToSyslog is disabled
+@journald_storage	Ensure journald Storage is configured
+@journald_compress	Ensure journald Compress is configured
+@journal_remote_present	Ensure systemd-journal-remote is installed
+@journal_upload_auth	Ensure systemd-journal-upload authentication is configured
+@journal_upload_active	Ensure systemd-journal-upload is enabled and active
+@journal_remote_absent	Ensure systemd-journal-remote service is not in use
+@rsyslog_present	Ensure rsyslog is installed
+@rsyslog_active	Ensure rsyslog service is enabled and active
+@journald_to_rsyslog	Ensure journald is configured to send logs to rsyslog
+@rsyslog_file_mode	Ensure rsyslog log file creation mode is configured
+@rsyslog_logging	Ensure rsyslog logging is configured
+@rsyslog_remote_host	Ensure rsyslog is configured to send logs to a remote log host
+@rsyslog_no_remote_recv	Ensure rsyslog is not configured to receive logs from a remote client
+@logrotate_config	Ensure logrotate is configured
+@rsyslog_gnutls_present	Ensure rsyslog-gnutls is installed
+@rsyslog_gtls	Ensure rsyslog forwarding uses gtls
+@rsyslog_ca_certs	Ensure rsyslog CA certificates are configured
+@logfiles_access	Ensure access to all logfiles has been configured
+@auditd_present	Ensure auditd packages are installed
+@auditd_active	Ensure auditd service is enabled and active
+@auditd_early_boot	Ensure auditing for processes that start prior to auditd is enabled
+@audit_backlog_limit	Ensure audit_backlog_limit is configured
+@audit_log_size	Ensure audit log storage size is configured
+@audit_logs_retained	Ensure audit logs are not automatically deleted
+@audit_full_halt	Ensure system is disabled when audit logs are full
+@audit_low_space_warn	Ensure system warns when audit logs are low on space
+@audit_sudoers	Ensure modification of the /etc/sudoers file is collected
+@audit_user_actions	Ensure actions as another user are always logged
+@audit_sudo_log	Ensure events that modify the sudo log file are collected
+@audit_time_change	Ensure events that modify date and time information are collected
+@audit_hostname	Ensure events that modify sethostname and setdomainname are collected
+@audit_issue_files	Ensure events that modify /etc/issue and /etc/issue.net are collected
+@audit_hosts_files	Ensure events that modify /etc/hosts and /etc/hostname are collected
+@audit_network_env	Ensure events that modify the system's network environment are collected
+@audit_networkmanager	Ensure events that modify /etc/NetworkManager directory are collected
+@audit_priv_cmds	Ensure use of privileged commands are collected
+@audit_failed_file_access	Ensure unsuccessful file access attempts are collected
+@audit_group_file	Ensure events that modify /etc/group information are collected
+@audit_passwd_file	Ensure events that modify /etc/passwd information are collected
+@audit_shadow_files	Ensure events that modify /etc/shadow and /etc/gshadow are collected
+@audit_opasswd	Ensure events that modify /etc/security/opasswd are collected
+@audit_nsswitch	Ensure events that modify /etc/nsswitch.conf file are collected
+@audit_pam_files	Ensure events that modify /etc/pam.conf and /etc/pam.d/ information are collected
+@audit_chmod	Ensure discretionary access control permission modification events chmod,fchmod,fchmodat,fchmodat2 are collected
+@audit_chown	Ensure discretionary access control permission modification events chown,fchown,lchown,fchownat are collected
+@audit_xattr	Ensure discretionary access control permission modification events setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr collected
+@audit_mounts	Ensure successful file system mounts are collected
+@audit_session_init	Ensure session initiation information is collected
+@audit_login_logout	Ensure login and logout events are collected
+@audit_unlink	Ensure unlink file deletion events by users are collected
+@audit_rename	Ensure rename file deletion events by users are collected
+@audit_mac_events	Ensure events that modify the system's Mandatory Access Controls are collected
+@audit_chcon	Ensure successful and unsuccessful attempts to use the chcon command are collected
+@audit_setfacl	Ensure successful and unsuccessful attempts to use the setfacl command are collected
+@audit_chacl	Ensure successful and unsuccessful attempts to use the chacl command are collected
+@audit_usermod	Ensure successful and unsuccessful attempts to use the usermod command are collected
+@audit_kernel_modules	Ensure kernel module loading unloading and modification is collected
+@audit_init_module	Ensure kernel "init_module" and "finit_module" loading unloading and modification is collected
+@audit_delete_module	Ensure kernel "delete_module" loading unloading and modification is collected
+@audit_query_module	Ensure kernel query_module loading unloading and modification is collected
+@audit_cfg_load_ignore_err	Ensure the audit configuration is loaded regardless of errors
+@audit_cfg_immutable	Ensure the audit configuration is immutable
+@audit_cfg_running_match	Ensure the running and on disk configuration is the same
+@audit_log_mode	Ensure audit log files mode is configured
+@audit_log_owner	Ensure audit log files owner is configured
+@audit_log_group	Ensure audit log files group owner is configured
+@audit_log_dir_mode	Ensure the audit log file directory mode is configured
+@audit_cfg_mode	Ensure audit configuration files mode is configured
+@audit_cfg_owner	Ensure audit configuration files owner is configured
+@audit_cfg_group	Ensure audit configuration files group owner is configured
+@audit_tools_mode	Ensure audit tools mode is configured
+@audit_tools_owner	Ensure audit tools owner is configured
+@audit_tools_group	Ensure audit tools group owner is configured
+@aide_present	Ensure AIDE is installed
+@aide_regular_check	Ensure filesystem integrity is regularly checked
+@audit_tools_crypto	Ensure cryptographic mechanisms are used to protect the integrity of audit tools
+@passwd_access	Ensure access to /etc/passwd is configured
+@passwd_backup_access	Ensure access to /etc/passwd- is configured
+@group_access	Ensure access to /etc/group is configured
+@group_backup_access	Ensure access to /etc/group- is configured
+@shadow_access	Ensure access to /etc/shadow is configured
+@shadow_backup_access	Ensure access to /etc/shadow- is configured
+@gshadow_access	Ensure access to /etc/gshadow is configured
+@gshadow_backup_access	Ensure access to /etc/gshadow- is configured
+@shells_access	Ensure access to /etc/shells is configured
+@opasswd_access	Ensure access to /etc/security/opasswd is configured
+@world_writable_secure	Ensure world writable files and directories are secured
+@unowned_files_groups	Ensure no files or directories without an owner and a group exist
+@suid_sgid_reviewed	Ensure SUID and SGID files are reviewed
+@shadowed_passwords	Ensure accounts in /etc/passwd use shadowed passwords
+@shadow_fields_set	Ensure /etc/shadow password fields are not empty
+@passwd_groups_exist	Ensure all groups in /etc/passwd exist in /etc/group
+@shadow_group_empty	Ensure shadow group is empty
+@no_duplicate_uids	Ensure no duplicate UIDs exist
+@no_duplicate_gids	Ensure no duplicate GIDs exist
+@no_duplicate_users	Ensure no duplicate user names exist
+@no_duplicate_groups	Ensure no duplicate group names exist
+@home_dirs_configured	Ensure local interactive user home directories are configured
+@dotfiles_access	Ensure local interactive user dot files access is configured
