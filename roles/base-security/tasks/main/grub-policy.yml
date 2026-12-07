@@ -1,8 +1,7 @@
 - name: Set grub2 password @set_grub2_password
   ignore_errors: "{{ansible_check_mode}}"
   block:
-    - name: Set grub2 password Hash focal @set_grub2_password
-      tags: set_grub2_password
+    - name: Set grub2 password Hash @set_grub2_password_hash
       blockinfile:
         dest: /etc/grub.d/07_password
         block: |
@@ -12,8 +11,7 @@
             EOF
         create: true
       notify: Update grub
-    - name: Set grub2 password for Begin @set_grub2_password
-      tags: set_grub2_password
+    - name: Set grub2 password Unrestricted @set_grub2_password_unrestricted
       lineinfile:
         dest: /etc/grub.d/10_linux
         line: 'CLASS="${CLASS} --unrestricted"'
@@ -22,8 +20,7 @@
         mode: 0700
         create: true
       notify: Update grub
-    - name: Set grub2 password for Recovery @set_grub2_password
-      tags: set_grub2_password
+    - name: Set grub2 password Recovery preserve @set_grub2_password_recovery_preserve
       lineinfile:
         dest: /etc/grub.d/10_linux
         line: '    CLASS="--class gnu-linux --class gnu --class os"'
@@ -31,8 +28,7 @@
         state: present
         create: true
       notify: Update grub
-    - name: Set grub2 password for Recovery end @set_grub2_password
-      tags: set_grub2_password
+    - name: Set grub2 password Recovery @set_grub2_password_recovery
       lineinfile:
         dest: /etc/grub.d/10_linux
         line: '    CLASS="--class gnu-linux --class gnu --class os --unrestricted"'
@@ -75,6 +71,8 @@
   when: ansible_pkg_mgr == 'apt'
   tags:
     - ws
+    - bl
+    - reportable
     - sec
     - mob
     - check_normal_grub_entries
@@ -172,6 +170,7 @@
   when: ansible_pkg_mgr == 'apt'
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
