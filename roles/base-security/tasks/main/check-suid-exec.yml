@@ -18,5 +18,7 @@
       with_items: "{{result.stdout_lines}}"
       when: item not in var_suid_whitelist
   tags:
+    - bl
+    - reportable
     - ws
     - check_suid_executable_files

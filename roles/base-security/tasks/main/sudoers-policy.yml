@@ -34,8 +34,10 @@
       when: var_profile in ["admin", "superadmin"]
   tags:
     - ws
+    - bl
+    - reportable
     - sec
-    - set_sudoers_groups    
+    - set_sudoers_groups
 
 - name: Set sudoers default noexec @set_sudoers_default_noexec
   ignore_errors: "{{ansible_check_mode}}"
@@ -70,6 +72,8 @@
       with_items: "{{result.stdout_lines}}"
       when: item not in var_sudoers_groups_whitelist
   tags:
+    - bl
+    - reportable
     - ws
     - sec
     - check_sudoers_users

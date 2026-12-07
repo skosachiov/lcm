@@ -7,6 +7,8 @@
   become: true
   tags:
     - ws
+    - bl
+    - reportable
     - sec
     - mob
     - su_restricted_pam_wheel

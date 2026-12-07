@@ -132,6 +132,8 @@
       loop: "{{ result.files | default([]) }}"
   tags:
     - ws
+    - bl
+    - reportable
     - sec
     - mob
     - file_0644_timesyncd_conf

@@ -19,6 +19,8 @@
       notify:
         - Dracut update
   tags:
+    - bl
+    - reportable
     - ws
     - sec
     - kernel_modules_are_disabled

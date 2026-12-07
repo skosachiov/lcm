@@ -202,6 +202,8 @@
       notify: Sshd restarted
   tags:
     - ws
+    - bl
+    - reportable
     - sec
     - sshd_loglevel_info
 
@@ -283,6 +285,8 @@
         validate: /usr/sbin/sshd -t -f %s
       notify: Sshd restarted
   tags:
+    - bl
+    - reportable
     - ws
     - sec
     - sshd_set_maxauthtries
@@ -421,6 +425,8 @@
         validate: /usr/sbin/sshd -t -f %s
       notify: Sshd restarted
   tags:
+    - bl
+    - reportable
     - ws
     - sec
     - sshd_set_idle_timeout
@@ -447,6 +453,8 @@
         validate: /usr/sbin/sshd -t -f %s
       notify: Sshd restarted
   tags:
+    - bl
+    - reportable
     - ws
     - sec
     - sshd_set_keepalive
@@ -502,6 +510,8 @@
       notify: Sshd restarted
   tags:
     - ws
+    - bl
+    - reportable
     - sec
     - sshd_set_allowgroups
 
@@ -530,6 +540,8 @@
       notify: Sshd restarted
   tags:
     - ws
+    - bl
+    - reportable
     - sec
     - sshd_set_allowusers
 

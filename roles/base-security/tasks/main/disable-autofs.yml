@@ -21,6 +21,8 @@
       check_mode: false
   when: var_installation_type != "workstation"
   tags:
+    - bl
+    - reportable
     - ws
     - sec
     - mob
