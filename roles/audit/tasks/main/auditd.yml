@@ -179,6 +179,11 @@
         local_files: "{{ local_files + [item | basename | replace('.j2', '') ] }}"
       with_fileglob:
         - "{{playbook_dir}}/roles/audit/templates/*"
+    - name: Auditd remove outdated files Check directory @auditd_remove_outdated_files
+      tags: auditd_remove_outdated_files
+      stat:
+        path: /etc/audit/rules.d/
+      register: rules_dir
     - name: Auditd remove outdated files Find @auditd_remove_outdated_files
       tags: auditd_remove_outdated_files
       find:
@@ -186,16 +191,17 @@
         recurse: no
         file_type: file
       register: remote_files_path
+      when: rules_dir.stat.exists and rules_dir.stat.isdir
     - name: Auditd remove outdated files Set remote @auditd_remove_outdated_files
       tags: auditd_remove_outdated_files
       set_fact:
         remote_files: "{{ remote_files | default([]) + [item.path | basename] }}"
-      with_items: "{{remote_files_path.files}}"
+      with_items: "{{remote_files_path.files | default([])}}"
     - name: Auditd remove outdated files Remove @auditd_remove_outdated_files
       file:
         path: /etc/audit/rules.d/{{item}}
         state: absent
-      with_items: "{{ remote_files | difference(local_files) }}"
+      with_items: "{{ (remote_files | default([])) | difference(local_files) }}"
       tags:
         - reportable
         - auditd_remove_outdated_files
