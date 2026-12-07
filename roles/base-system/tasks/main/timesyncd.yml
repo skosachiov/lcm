@@ -92,19 +92,19 @@
     - service_systemd_timesyncd_tracking
 
 - name: Ensure permission 0644 on systemd-timesyncd config @file_0644_timesyncd_conf
-  ignore_errors: "{{ansible_check_mode}}"
+  ignore_errors: "{{ ansible_check_mode }}"
   block:
     - name: Ensure permission 0644 on /etc/systemd/timesyncd.conf @file_0644_timesyncd_conf
-      tags: file_0644_timesyncd_conf
       file:
         path: /etc/systemd/timesyncd.conf
         mode: u-x,go-wx
         owner: root
         group: root
       failed_when: false
+      tags:
+        - reportable
 
     - name: Ensure timesyncd drop-in directory exists @file_0644_timesyncd_conf
-      tags: file_0644_timesyncd_conf
       file:
         path: /etc/systemd/timesyncd.conf.d
         state: directory
@@ -113,27 +113,32 @@
         mode: '0755'
       failed_when: false
 
+    - name: Stat timesyncd drop-in directory @file_0644_timesyncd_conf
+      stat:
+        path: /etc/systemd/timesyncd.conf.d
+      register: timesyncd_dir_stat
+
     - name: Find timesyncd drop-in configs @file_0644_timesyncd_conf
-      tags: file_0644_timesyncd_conf
       find:
         paths: /etc/systemd/timesyncd.conf.d
         file_type: file
         recurse: true
       register: result
+      when: timesyncd_dir_stat.stat.exists | default(false)
       failed_when: false
 
     - name: Ensure permission 0644 on timesyncd drop-in configs @file_0644_timesyncd_conf
-      tags: file_0644_timesyncd_conf
       file:
         path: "{{ item.path }}"
         mode: u-x,go-wx
         owner: root
         group: root
       loop: "{{ result.files | default([]) }}"
+      tags:
+        - reportable
   tags:
     - ws
     - bl
-    - reportable
     - sec
     - mob
     - file_0644_timesyncd_conf
