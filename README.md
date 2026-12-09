@@ -434,6 +434,9 @@ The terminal service is provided through XRDP. The role configures accesses, dis
 
 `ANSIBLE_CONFIG=/tmp/ansible.cfg`
 
+`ANSIBLE_STDOUT_CALLBACK=lcm_pull_report ANSIBLE_CALLBACK_PLUGINS=/root/.ansible/pull/lcm-baseline/assets/callback_plugins ansible-pull -i localhost, -c local --check --tags bl -d /root/.ansible/pull/lcm-baseline -U https://github.com/skosachiov/lcm.git workstation.yml`
+
+
 ### Private git
 
 `ANSIBLE_LOG_PATH=/var/log/ansible-pull.log ANSIBLE_DISPLAY_OK_HOSTS=true ANSIBLE_DISPLAY_SKIPPED_HOSTS=true ANSIBLE_FORCE_COLOR=true ansible-pull -i localhost, -c local --check -U https://github_pat_1234...@github.com/private/lcm.git --tags ws workstation.yml`
