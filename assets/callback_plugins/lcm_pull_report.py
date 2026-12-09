@@ -52,16 +52,16 @@ class CallbackModule(CallbackBase):
             task = getattr(task, "_parent", None)
 
     def v2_runner_on_ok(self, result):
-        self._record(result, "CHANGED" if result.is_changed() else "OK")
+        self._record(result, "CHANGED" if result.is_changed() else "OK     ")
 
     def v2_runner_on_skipped(self, result):
         self._record(result, "SKIPPED")
 
     def v2_runner_on_failed(self, result, ignore_errors=False):
-        self._record(result, "FAILED")
+        self._record(result, "FAILED ")
 
     def v2_runner_on_unreachable(self, result):
-        self._record(result, "UNREACHABLE")
+        self._record(result, "UNREACH")
 
     def v2_playbook_on_no_hosts_matched(self):
         self._display.display("No hosts matched.", stderr=True)

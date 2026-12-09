@@ -1,7 +1,7 @@
-+-----+---------------------------------------+-----------------------------+--------+
-| N   | Task                                  | Tag                         | Status |
-+-----+---------------------------------------+-----------------------------+--------+
-| 1.1 | A password is set on the bootloader   | set_grub2_password          | {{ pull_status["set_grub2_password"] }} |
-| 1.2 | The bootloader password is hashed     | check_superuser_pbkdf2_grub | {{ pull_status["check_superuser_pbkdf2_grub"] }} |
-| 2.1 | Block modification of boot parameters | grub_kernel_args            | {{ pull_status["grub_kernel_args"] }} |
-+-----+---------------------------------------+-----------------------------+--------+
++-----+-------------------------------------------------------------------------+-----------------------------+---------+
+| N   | Task                                                                    | Tag                         | Status  |
++-----+-------------------------------------------------------------------------+-----------------------------+---------+
+| 1.1 | A password is set on the bootloader                                     | set_grub2_password          | {{ pull_status["set_grub2_password"] }} |
+| 1.2 | The bootloader password is hashed                                       | check_superuser_pbkdf2_grub | {{ pull_status["check_superuser_pbkdf2_grub"] }} |
+| 2.1 | Block modification of boot parameters                                   | grub_kernel_args            | {{ pull_status["grub_kernel_args"] }} |
++-----+-------------------------------------------------------------------------+-----------------------------+---------+
