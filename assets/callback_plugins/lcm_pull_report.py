@@ -18,9 +18,9 @@ description:
 STATUS_PRIORITY = {
     "NOT RUN": 0,
     "UNREACH": 1,
-    "FAILED": 2,
+    "FAILED ": 2,
     "SKIPPED": 3,
-    "OK": 4,
+    "OK     ": 4,
     "CHANGED": 5,
 }
 
@@ -36,7 +36,7 @@ class CallbackModule(CallbackBase):
     def _record(self, result, status):
         task = result._task
         host = result._host.get_name()
-        if status in ("FAILED", "UNREACH"):
+        if status in ("FAILED ", "UNREACH"):
             self._display.display(f"{status} [{host}] {task.get_name()}", stderr=True)
         if "bl" not in task.tags:
             return
@@ -51,13 +51,13 @@ class CallbackModule(CallbackBase):
             task = getattr(task, "_parent", None)
 
     def v2_runner_on_ok(self, result):
-        self._record(result, "CHANGED" if result.is_changed() else "OK")
+        self._record(result, "CHANGED" if result.is_changed() else "OK     ")
 
     def v2_runner_on_skipped(self, result):
         self._record(result, "SKIPPED")
 
     def v2_runner_on_failed(self, result, ignore_errors=False):
-        self._record(result, "FAILED")
+        self._record(result, "FAILED ")
 
     def v2_runner_on_unreachable(self, result):
         self._record(result, "UNREACH")
