@@ -16,14 +16,13 @@ description:
 """
 
 STATUS_PRIORITY = {
-    "NOT RUN": 0,
-    "SKIPPED": 1,
-    "OK": 2,
-    "CHANGED": 3,
-    "FAILED": 4,
-    "UNREACHABLE": 5,
+    "CHANGED": 0,
+    "OK": 1,
+    "SKIPPED": 2,
+    "FAILED": 3,
+    "UNREACHABLE": 4,
+    "NOT RUN": 5,
 }
-
 
 class CallbackModule(CallbackBase):
     CALLBACK_VERSION = 2.0
