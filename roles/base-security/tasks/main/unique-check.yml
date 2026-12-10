@@ -90,11 +90,12 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Verify Only Root Has UID 0 Get list @only_root_has_uid_0
-      tags: only_root_has_uid_0
       command: awk -F ':' '($3 == "0") {print}' /etc/passwd
       changed_when: false
       check_mode: no
       register: items
+      tags:
+        - only_root_has_uid_0
     - name: Verify Only Root Has UID 0 Print result @only_root_has_uid_0
       changed_when: true
       debug:
@@ -107,7 +108,7 @@
       changed_when: true
       debug:
         msg: "no root user has UID 0"
-      when: items.stdout != "root:x:0:0:root:/root:/bin/bash"
+      when: not items.stdout.startswith('root:x:0:0:')
       tags:
         - reportable
         - only_root_has_uid_0
