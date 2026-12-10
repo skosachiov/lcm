@@ -52,6 +52,7 @@
       /boot/grub/grub.cfg
   register: grub_pw_check
   changed_when: grub_pw_check.rc != 0
+  check_mode: false
   failed_when: false
   when: ansible_pkg_mgr == 'apt'
   tags:
@@ -67,6 +68,7 @@
     cmd: grep -Eq 'menuentry\s+.*--unrestricted' /boot/grub/grub.cfg
   register: grub_unrestricted_check
   changed_when: grub_unrestricted_check.rc != 0
+  check_mode: false
   failed_when: false
   when: ansible_pkg_mgr == 'apt'
   tags:

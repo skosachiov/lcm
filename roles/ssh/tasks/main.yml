@@ -65,7 +65,6 @@
   ignore_errors: "{{ ansible_check_mode }}"
   vars:
     target_val: "aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com,chacha20-poly1305@openssh.com"
-  when: sshd_cfg['ciphers'] | default('') != target_val
   block:
     - name: Remove conflicting Ciphers from sshd_config and other .d files @sshd_only_approved_ciphers
       tags: sshd_only_approved_ciphers
@@ -96,7 +95,6 @@
   ignore_errors: "{{ ansible_check_mode }}"
   vars:
     target_val: "hmac-sha2-256,hmac-sha2-512,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com"
-  when: sshd_cfg['macs'] | default('') != target_val
   block:
     - name: Remove conflicting MACs from sshd_config and other .d files @sshd_only_approved_macs
       tags: sshd_only_approved_macs
@@ -125,7 +123,6 @@
 
 - name: SSHD disable Host-Based Authentication @sshd_disable_hostbased_auth
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['hostbasedauthentication'] | default('') != 'no'
   block:
     - name: Remove conflicting HostbasedAuthentication @sshd_disable_hostbased_auth
       tags: sshd_disable_hostbased_auth
@@ -153,7 +150,6 @@
 
 - name: SSHD IgnoreRhosts @sshd_ignorerhosts
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['ignorerhosts'] | default('') != 'yes'
   block:
     - name: Remove conflicting IgnoreRhosts @sshd_ignorerhosts
       tags: sshd_ignorerhosts
@@ -181,7 +177,6 @@
 
 - name: SSHD LogLevel info @sshd_loglevel_info
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['loglevel'] | default('') | upper != 'INFO'
   block:
     - name: Remove conflicting LogLevel @sshd_loglevel_info
       tags: sshd_loglevel_info
@@ -209,7 +204,6 @@
 
 - name: SSHD LoginGraceTime @sshd_logingracetime
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['logingracetime'] | default('') not in ['60', '1m']
   block:
     - name: Remove conflicting LoginGraceTime @sshd_logingracetime
       tags: sshd_logingracetime
@@ -237,7 +231,6 @@
 
 - name: SSHD disable PermitEmptyPasswords @sshd_disable_emptypasswords
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['permitemptypasswords'] | default('') != 'no'
   block:
     - name: Remove conflicting PermitEmptyPasswords @sshd_disable_emptypasswords
       tags: sshd_disable_emptypasswords
@@ -265,7 +258,6 @@
 
 - name: SSHD set max auth tries @sshd_set_maxauthtries
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['maxauthtries'] | default('') != '4'
   block:
     - name: Remove conflicting MaxAuthTries @sshd_set_maxauthtries
       tags: sshd_set_maxauthtries
@@ -293,7 +285,6 @@
 
 - name: SSHD disable PermitRootLogin @sshd_disable_root_login
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['permitrootlogin'] | default('') != 'no'
   block:
     - name: Remove conflicting PermitRootLogin across all files @sshd_disable_root_login
       tags: sshd_disable_root_login
@@ -321,7 +312,6 @@
 
 - name: SSHD disable PermitUserEnvironment @sshd_disable_userenvironment
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['permituserenvironment'] | default('') != 'no'
   block:
     - name: Remove conflicting PermitUserEnvironment @sshd_disable_userenvironment
       tags: sshd_disable_userenvironment
@@ -349,9 +339,6 @@
 
 - name: SSHD Protocol 2 only @sshd_protocol_2
   ignore_errors: "{{ ansible_check_mode }}"
-  # `sshd -T` does not echo `protocol` on modern OpenSSH; sshd_cfg lookup
-  # defaults to '' so the block runs and lineinfile stays idempotent.
-  when: sshd_cfg['protocol'] | default('') != '2'
   block:
     - name: Remove conflicting Protocol @sshd_protocol_2
       tags: sshd_protocol_2
@@ -377,7 +364,6 @@
 
 - name: SSHD disable X11Forwarding @sshd_disable_x11forwarding
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['x11forwarding'] | default('') != 'no'
   block:
     - name: Remove conflicting X11Forwarding @sshd_disable_x11forwarding
       tags: sshd_disable_x11forwarding
@@ -405,7 +391,6 @@
 
 - name: Set SSH Idle Timeout Interval @sshd_set_idle_timeout
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['clientaliveinterval'] | default('') != '600'
   block:
     - name: Remove conflicting ClientAliveInterval @sshd_set_idle_timeout
       tags: sshd_set_idle_timeout
@@ -433,7 +418,6 @@
 
 - name: Set SSH Client Alive Count Max @sshd_set_keepalive
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['clientalivecountmax'] | default('') != '1'
   block:
     - name: Remove conflicting ClientAliveCountMax @sshd_set_keepalive
       tags: sshd_set_keepalive
@@ -461,7 +445,6 @@
 
 - name: Set SSH MaxSessions limit @sshd_set_max_sessions
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['maxsessions'] | default('') != '3'
   block:
     - name: Remove conflicting MaxSessions @sshd_set_max_sessions
       tags: sshd_set_max_sessions
@@ -489,7 +472,6 @@
   ignore_errors: "{{ ansible_check_mode }}"
   vars:
     allowgroups_target: "{{ (var_ansible_username ~ ' ' ~ (var_domain_admin_groups | join(' ') | lower) ~ ' ' ~ var_local_admin_group) if var_profile not in ['admin', 'superadmin'] else (var_ansible_username ~ ' ' ~ var_local_admin_group) }}"
-  when: sshd_cfg['allowgroups'] | default('') != allowgroups_target
   block:
     - name: Remove conflicting AllowGroups @sshd_set_allowgroups
       tags: sshd_set_allowgroups
@@ -519,7 +501,6 @@
   ignore_errors: "{{ ansible_check_mode }}"
   vars:
     allowusers_target: "{{ (var_ansible_username ~ ' ' ~ (var_domain_admin_users | join(' ') | lower) ~ ' ' ~ (var_local_admin_users | join(' ') | lower)) if var_profile not in ['admin', 'superadmin'] else (var_ansible_username ~ ' ' ~ (var_local_admin_users | join(' ') | lower)) }}"
-  when: sshd_cfg['allowusers'] | default('') != allowusers_target
   block:
     - name: Remove conflicting AllowUsers @sshd_set_allowusers
       tags: sshd_set_allowusers
@@ -547,7 +528,6 @@
 
 - name: SSHD MaxStartups @sshd_maxstartups
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['maxstartups'] | default('') != '10:30:60'
   block:
     - name: Remove conflicting MaxStartups @sshd_maxstartups
       tags: sshd_maxstartups
@@ -585,7 +565,6 @@
 
 - name: SSHD disable AllowTcpForwarding @sshd_disable_tcp_forwarding
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['allowtcpforwarding'] | default('') != 'no'
   block:
     - name: Remove conflicting AllowTcpForwarding @sshd_disable_tcp_forwarding
       tags: sshd_disable_tcp_forwarding
@@ -613,7 +592,6 @@
 
 - name: SSHD disable PermitTunnel @sshd_disable_permit_tunnel
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['permittunnel'] | default('') != 'no'
   block:
     - name: Remove conflicting PermitTunnel @sshd_disable_permit_tunnel
       tags: sshd_disable_permit_tunnel
@@ -641,7 +619,6 @@
 
 - name: SSHD disable GatewayPorts @sshd_disable_gateway_ports
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['gatewayports'] | default('') != 'no'
   block:
     - name: Remove conflicting GatewayPorts @sshd_disable_gateway_ports
       tags: sshd_disable_gateway_ports
@@ -669,7 +646,6 @@
 
 - name: SSHD configure login banner @sshd_set_banner
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['banner'] | default('') != '/etc/issue.net'
   block:
     - name: Create SSH warning banner file @sshd_set_banner
       tags: sshd_set_banner
@@ -711,7 +687,6 @@
 
 - name: SSHD disable PasswordAuthentication @sshd_disable_password_auth
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['passwordauthentication'] | default('') != 'no'
   block:
     - name: Remove conflicting PasswordAuthentication @sshd_disable_password_auth
       tags: sshd_disable_password_auth
@@ -739,7 +714,6 @@
 
 - name: SSHD disable KbdInteractiveAuthentication @sshd_disable_kbd_interactive
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['kbdinteractiveauthentication'] | default('') != 'no'
   block:
     - name: Remove conflicting KbdInteractiveAuthentication @sshd_disable_kbd_interactive
       tags: sshd_disable_kbd_interactive
@@ -767,7 +741,6 @@
 
 - name: SSHD set HostKeyAlgorithms to ssh-ed25519 @sshd_hostkey_algorithms
   ignore_errors: "{{ ansible_check_mode }}"
-  when: sshd_cfg['hostkeyalgorithms'] | default('') != 'ssh-ed25519'
   block:
     - name: Remove conflicting HostKeyAlgorithms @sshd_hostkey_algorithms
       tags: sshd_hostkey_algorithms
@@ -797,7 +770,6 @@
   ignore_errors: "{{ ansible_check_mode }}"
   vars:
     target_val: "sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512"
-  when: sshd_cfg['kexalgorithms'] | default('') != target_val
   block:
     - name: Remove conflicting KexAlgorithms @sshd_only_approved_kex
       tags: sshd_only_approved_kex
