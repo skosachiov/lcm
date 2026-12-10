@@ -18,11 +18,13 @@ description:
 STATUS_PRIORITY = {
     "NOT RUN": 0,
     "UNREACH": 1,
-    "FAILED ": 2,
+    "FAILED": 2,
     "SKIPPED": 3,
-    "OK     ": 4,
+    "OK": 4,
     "CHANGED": 5,
 }
+
+STATUS_WIDTH = 7
 
 class CallbackModule(CallbackBase):
     CALLBACK_VERSION = 2.0
@@ -70,7 +72,15 @@ class CallbackModule(CallbackBase):
         env = Environment(loader=FileSystemLoader(assets_dir), undefined=StrictUndefined)
         template = env.get_template("ansible-pull-report.j2")
         hosts = sorted(stats.processed.keys() | self._statuses.keys())
+
         for host in hosts:
             if len(hosts) > 1:
                 self._display.display(f"Host {host}")
-            self._display.display(template.render(pull_status=self._statuses[host]))
+
+            # Pad only when rendering, so the template sees the same
+            # fixed-width values it always did.
+            padded_status = {
+                tag: status.ljust(STATUS_WIDTH)
+                for tag, status in self._statuses[host].items()
+            }
+            self._display.display(template.render(pull_status=padded_status))
