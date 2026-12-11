@@ -1,13 +1,14 @@
 - name: Set sudoers groups @set_sudoers_groups
-  ignore_errors: "{{ansible_check_mode}}"
+  ignore_errors: "{{ ansible_check_mode }}"
   block:
     - name: Set sudoers groups User @set_sudoers_groups
       tags: set_sudoers_groups
-      blockinfile:
-        dest: /etc/sudoers
-        marker_begin: BEGIN_GROUPS
-        marker_end: END_GROUPS
-        block: |
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/99-ansible-groups
+        owner: root
+        group: root
+        mode: '0440'
+        content: |
           {% if var_local_admin_group is defined and var_local_admin_group | trim != "" %}
           %{{ var_local_admin_group }} ALL=(ALL) EXEC:ALL, PASSWD:ALL
           {% endif %}
@@ -16,20 +17,19 @@
           %{{ element | lower }} ALL=(ALL) EXEC:ALL, PASSWD:ALL
           {% endif %}
           {% endfor %}
-        insertafter: EOF
         validate: /usr/sbin/visudo -cf %s
       when: var_profile not in ["admin", "superadmin"]
     - name: Set sudoers groups Admin @set_sudoers_groups
       tags: set_sudoers_groups
-      blockinfile:
-        dest: /etc/sudoers
-        marker_begin: BEGIN_GROUPS
-        marker_end: END_GROUPS
-        block: |
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/99-ansible-groups
+        owner: root
+        group: root
+        mode: '0440'
+        content: |
           {% if var_local_admin_group is defined and var_local_admin_group | trim != "" %}
           %{{ var_local_admin_group }} ALL=(ALL) EXEC:ALL, PASSWD:ALL
           {% endif %}
-        insertafter: EOF
         validate: /usr/sbin/visudo -cf %s
       when: var_profile in ["admin", "superadmin"]
   tags:
@@ -38,6 +38,40 @@
     - reportable
     - sec
     - set_sudoers_groups
+
+- name: Verify /etc/sudoers.d has no unexpected files @check_sudoers_d
+  block:
+    - name: Find all existing files in /etc/sudoers.d @check_sudoers_d
+      ansible.builtin.find:
+        paths: /etc/sudoers.d
+        file_type: file
+        recurse: no
+      register: sudoers_d_files
+    - name: Assert no unexpected sudoers files exist @check_sudoers_d
+      ansible.builtin.assert:
+        that:
+          - >-
+            sudoers_d_files.files
+            | map(attribute='path')
+            | map('basename')
+            | difference(['99-ansible-groups'])
+            | length == 0
+        fail_msg: >-
+          Unexpected sudoers files found: {{
+            sudoers_d_files.files
+            | map(attribute='path')
+            | map('basename')
+            | difference(['99-ansible-groups'])
+            | list
+          }}
+        success_msg: "No unexpected sudoers files found."    
+  tags:
+    - ws
+    - bl
+    - reportable
+    - sec
+    - set_sudoers_groups
+    - check_sudoers_d
 
 - name: Set sudoers default noexec @set_sudoers_default_noexec
   ignore_errors: "{{ansible_check_mode}}"

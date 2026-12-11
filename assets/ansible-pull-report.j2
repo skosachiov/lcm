@@ -1,6 +1,6 @@
-+-----+-------------------------------------------------------------------------+-----------------------------+---------+
++-----+----------------------------------------------------------------------------+------------------------------+---------+
 | N   | Task                                                                    | Tag                         | Status  |
-+-----+-------------------------------------------------------------------------+-----------------------------+---------+
++-----+----------------------------------------------------------------------------+------------------------------+---------+
 | 1.1 | A password is set on the bootloader                                     | set_grub2_password          | {{ pull_status["set_grub2_password"] }} |
 | 1.2 | The bootloader password is hashed                                       | check_superuser_pbkdf2_grub | {{ pull_status["check_superuser_pbkdf2_grub"] }} |
 | 2.1 | Block modification of boot parameters                                   | grub_kernel_args            | {{ pull_status["grub_kernel_args"] }} |
@@ -9,4 +9,4 @@
 | 2.4 | Dummy task with notag                                                   | dummy_tag                   | {{ pull_status["dummy_tag"] }} |
 | 3.1 | Ensure no nopasswd in sudoers                                           | sudo_remove_nopasswd        | {{ pull_status["sudo_remove_nopasswd"] }} |
 | 3.3 | Ensure dconf screen lock                                                | dconf_screensaver_apply     | {{ pull_status["dconf_screensaver_apply"] }} |
-+-----+-------------------------------------------------------------------------+-----------------------------+---------+
++-----+----------------------------------------------------------------------------+------------------------------+---------+
