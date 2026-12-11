@@ -1,15 +1,17 @@
 - name: Enable service rsyslog @service_rsyslog_enabled
-  ignore_errors: "{{ansible_check_mode}}"
+  ignore_errors: "{{ ansible_check_mode }}"
   block:
     - name: Ensure rsyslog is installed @service_rsyslog_enabled
       tags: service_rsyslog_enabled
       package:
         name: rsyslog
         state: present
+
     - name: Gather the package facts @service_rsyslog_enabled
       tags: service_rsyslog_enabled
       package_facts:
         manager: auto
+
     - name: Enable service rsyslog @service_rsyslog_enabled
       service:
         name: rsyslog
@@ -27,107 +29,157 @@
     - mob
     - service_rsyslog_enabled
 
-- name: Remove rsyslog all to remote loghost @remove_rsyslog_all_remote
-  ignore_errors: "{{ansible_check_mode}}"
+- name: Remove legacy *.* forwarding from main config @remove_rsyslog_all_remote
+  ignore_errors: "{{ ansible_check_mode }}"
   lineinfile:
     dest: /etc/rsyslog.conf
     regexp: ^\*\.\*
-    line: '*.* @{{ var_dp_rsyslog_server }}'
     state: absent
-  when: (ansible_facts.nodename != var_dp_rsyslog_server) and (not var_profile == "developer")
+  when:
+    - ansible_facts.nodename != var_dp_rsyslog_server
+    - not var_profile == "developer"
   tags:
     - ws
     - sec
     - remove_rsyslog_all_remote
 
-- name: Set rsyslog access to remote loghost @rsyslog_access_remote_loghost
-  ignore_errors: "{{ansible_check_mode}}"
-  block:
-    - name: Set rsyslog access to remote loghost Remove line @rsyslog_access_remote_loghost
-      tags: rsyslog_access_remote_loghost
-      lineinfile:
-        dest: /etc/rsyslog.conf
-        regexp: ^\*\.\*
-        state: absent
-      notify: Rsyslog restarted
-      when: not var_profile == "developer"
-    - name: Set rsyslog access to remote loghost Replace @rsyslog_access_remote_loghost
-      tags: rsyslog_access_remote_loghost
-      replace:
-        path: /etc/rsyslog.conf
-        regexp: ^user\.\*
-        replace: '#user.*'
-      notify: Rsyslog restarted
-    - name: Set rsyslog access to remote loghost Replace @rsyslog_access_remote_loghost
-      tags: rsyslog_access_remote_loghost
-      replace:
-        path: /etc/rsyslog.conf
-        regexp: ^#cron\.\*
-        replace: 'cron.*'
-      notify: Rsyslog restarted
-    - name: Set rsyslog access to remote loghost Replace @rsyslog_access_remote_loghost
-      tags: rsyslog_access_remote_loghost
-      replace:
-        path: /etc/rsyslog.conf
-        regexp: ^\*\.=info;\*\.=notice;\*\.=warn;
-        replace: '*.=notice;*.=warn;'
-      notify: Rsyslog restarted
-    - name: Set rsyslog to remote loghost Block @rsyslog_access_remote_loghost
-      tags: rsyslog_access_remote_loghost
-      blockinfile:
-        dest: /etc/rsyslog.conf
-        marker_begin: BEGIN_REMOTE
-        marker_end: END_REMOTE
-        insertafter: auth,authpriv\.\*\s*\/var\/log\/auth\.log
-        block: |
-          {{var_rsyslog_filter}}
-          auth.* @{{ var_dp_rsyslog_server }}
-          authpriv.* @{{ var_dp_rsyslog_server }}
-          daemon.* @{{ var_dp_rsyslog_server }}
-        create: true
-        state: "{{'present' if var_installation_type == 'workstation' else 'absent' }}"
-      notify: Rsyslog restarted
-    - name: Set rsyslog access to remote loghost Block @rsyslog_access_remote_loghost
-      tags: rsyslog_access_remote_loghost
-      blockinfile:
-        dest: /etc/rsyslog.conf
-        marker_begin: BEGIN_AUDITD
-        marker_end: END_AUDITD
-        insertafter: auth,authpriv\.\*\s*\/var\/log\/auth\.log
-        block: |
-          *.info @{{ var_dp_rsyslog_server }}
-        create: true
-        state: "{{'present' if var_network_auditd else 'absent' }}"
-      notify: Rsyslog restarted
+- name: Ensure /etc/rsyslog.d exists
+  ansible.builtin.file:
+    path: /etc/rsyslog.d
+    state: directory
+    mode: '0755'
+
+- name: Drop-in - $FileCreateMode (must load early) @set_rsyslog_filecreatemode
+  ansible.builtin.copy:
+    dest: /etc/rsyslog.d/05-filecreatemode.conf
+    content: |
+      # Managed by Ansible - global default file creation mode
+      $FileCreateMode 0640
+    owner: root
+    group: root
+    mode: '0644'
   when: ansible_facts.nodename != var_dp_rsyslog_server
+  notify: Rsyslog restarted
+  tags:
+    - ws
+    - sec
+    - set_rsyslog_filecreatemode
+
+- name: Drop-in - remote forwarding to dp loghost @rsyslog_access_remote_loghost
+  ansible.builtin.copy:
+    dest: /etc/rsyslog.d/10-remote-dp.conf
+    content: |
+      # Managed by Ansible - forward selected facilities to {{ var_dp_rsyslog_server }}
+      {{ var_rsyslog_filter }}
+      auth.*      @{{ var_dp_rsyslog_server }}
+      authpriv.*  @{{ var_dp_rsyslog_server }}
+      daemon.*    @{{ var_dp_rsyslog_server }}
+    owner: root
+    group: root
+    mode: '0644'
+  when:
+    - ansible_facts.nodename != var_dp_rsyslog_server
+    - not var_profile == "developer"
+    - var_installation_type == "workstation"
+  notify: Rsyslog restarted
   tags:
     - ws
     - sec
     - rsyslog_access_remote_loghost
 
-- name: Set rsyslog remote loghost @logstash_remote_loghost
-  ignore_errors: "{{ansible_check_mode}}"
-  lineinfile:
-    dest: /etc/rsyslog.conf
-    regexp: ^\*\.\*
-    line: '*.* @{{ var_logstash_server }}'
-    create: true
+- name: Drop-in - auditd *.info to dp loghost @rsyslog_access_remote_loghost
+  ansible.builtin.copy:
+    dest: /etc/rsyslog.d/15-auditd.conf
+    content: |
+      # Managed by Ansible - auditd forwarding
+      *.info @{{ var_dp_rsyslog_server }}
+    owner: root
+    group: root
+    mode: '0644'
+  when:
+    - ansible_facts.nodename != var_dp_rsyslog_server
+    - var_network_auditd | bool
+  notify: Rsyslog restarted
+  tags:
+    - ws
+    - sec
+    - rsyslog_access_remote_loghost
+
+- name: Drop-in - forward all to Logstash (only on dp loghost itself) @logstash_remote_loghost
+  ansible.builtin.copy:
+    dest: /etc/rsyslog.d/20-logstash.conf
+    content: |
+      # Managed by Ansible - forward everything to {{ var_logstash_server }}
+      *.* @{{ var_logstash_server }}
+    owner: root
+    group: root
+    mode: '0644'
   when: ansible_facts.nodename == var_dp_rsyslog_server
+  notify: Rsyslog restarted
   tags:
     - ws
     - sec
     - logstash_remote_loghost
 
-- name: Set rsyslog FileCreateMode @set_rsyslog_filecreatemode
-  ignore_errors: "{{ansible_check_mode}}"
-  lineinfile:
-    dest: /etc/rsyslog.conf
-    regexp: ^\$FileCreateMode
-    line: $FileCreateMode 0640
-    create: true
-  when: ansible_facts.nodename != var_dp_rsyslog_server
+- name: Comment out user.* in main config @rsyslog_access_remote_loghost
+  ansible.builtin.replace:
+    path: /etc/rsyslog.conf
+    regexp: ^user\.\*
+    replace: '#user.*'
+  when:
+    - ansible_facts.nodename != var_dp_rsyslog_server
+    - not var_profile == "developer"
+  notify: Rsyslog restarted
   tags:
     - ws
     - sec
-    - set_rsyslog_filecreatemode
+    - rsyslog_access_remote_loghost
+
+- name: Uncomment cron.* in main config @rsyslog_access_remote_loghost
+  ansible.builtin.replace:
+    path: /etc/rsyslog.conf
+    regexp: ^#cron\.\*
+    replace: 'cron.*'
+  when:
+    - ansible_facts.nodename != var_dp_rsyslog_server
+    - not var_profile == "developer"
+  notify: Rsyslog restarted
+  tags:
+    - ws
+    - sec
+    - rsyslog_access_remote_loghost
+
+- name: Adjust default priority line in main config @rsyslog_access_remote_loghost
+  ansible.builtin.replace:
+    path: /etc/rsyslog.conf
+    regexp: ^\*\.=info;\*\.=notice;\*\.=warn;
+    replace: '*.=notice;*.=warn;'
+  when:
+    - ansible_facts.nodename != var_dp_rsyslog_server
+    - not var_profile == "developer"
+  notify: Rsyslog restarted
+  tags:
+    - ws
+    - sec
+    - rsyslog_access_remote_loghost
+
+- name: Verify forwarding rules carry LOCAL0 @rsyslog_local0_forwarding
+  block:
+    - name: Collect forwarding rules without ;local0 @rsyslog_local0_forwarding
+      ansible.builtin.shell: grep -rE '^\s*[^#].*@' /etc/rsyslog.d/*.conf | grep -v ';local0' || true
+      register: rsyslog_local0_missing
+      changed_when: false
+      check_mode: false
+    - name: Assert every forwarding rule carries LOCAL0 @rsyslog_local0_forwarding
+      ansible.builtin.assert:
+        that: rsyslog_local0_missing.stdout == ''
+        fail_msg: "Rules missing ;local0:\n{{ rsyslog_local0_missing.stdout }}"    
+  when:
+    - ansible_facts.nodename != var_dp_rsyslog_server
+    - not var_profile == "developer"
+  tags:
+    - bl
+    - ws
+    - sec
+    - rsyslog_local0_forwarding
 
