@@ -74,10 +74,8 @@ class CallbackModule(CallbackBase):
             if len(hosts) > 1:
                 self._display.display(f"Host {host}")
 
-            # Pad only when rendering, so the template sees the same
-            # fixed-width values it always did.
-            padded_status = {
-                tag: status.ljust(STATUS_WIDTH)
+            padded_status = _ReportStatuses(
+                (tag, status.ljust(STATUS_WIDTH))
                 for tag, status in self._statuses[host].items()
-            }
+            )
             self._display.display(template.render(pull_status=padded_status))
