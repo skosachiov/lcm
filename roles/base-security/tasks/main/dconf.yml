@@ -1,4 +1,5 @@
 - name: Ensure dconf system profile configuration file is present @dconf_screensaver_profile
+  ignore_errors: "{{ansible_check_mode}}"
   ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/00-screensaver
     mode: '0644'
@@ -16,6 +17,7 @@
     - dconf_screensaver_profile
 
 - name: Ensure dconf lock file is present to enforce settings @dconf_screensaver_lock
+  ignore_errors: "{{ansible_check_mode}}"
   ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/locks/screensaver
     mode: '0644'
@@ -30,8 +32,7 @@
     - dconf_screensaver_lock
 
 - name: Apply the settings via dconf (check-mode aware fallback) @dconf_screensaver_apply
-  # This is an alternative to the handler for immediate application.
-  # Using the module directly ensures check mode reports correctly.
+  ignore_errors: "{{ansible_check_mode}}"
   community.general.dconf:
     key: "{{ item.key }}"
     value: "{{ item.value }}"
