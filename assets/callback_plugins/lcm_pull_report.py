@@ -28,7 +28,7 @@ STATUS_WIDTH = 7
 
 class _ReportStatuses(dict):
     def __missing__(self, key):
-        return "NOT RUN".ljust(STATUS_WIDTH)
+        return "NO TAG".ljust(STATUS_WIDTH)
 
 class CallbackModule(CallbackBase):
     CALLBACK_VERSION = 2.0
