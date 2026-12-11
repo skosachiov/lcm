@@ -98,6 +98,7 @@
         - path: /etc/sudoers
         - '{{ sudoers.files }}'
   tags:
+    - bl
     - ws
     - sec
     - sudo_remove_nopasswd
