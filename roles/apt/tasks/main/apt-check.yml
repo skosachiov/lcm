@@ -1,0 +1,56 @@
+- name: Verify APT package verification is enabled @check_apt_verification
+  block:
+    # Effective merged config — catches drop-ins, main apt.conf, -o overrides
+    - name: Ask APT for effective AllowInsecureRepositories setting @check_apt_verification
+      ansible.builtin.command:
+        cmd: apt-config dump
+      register: reg_apt_config
+      changed_when: false
+      check_mode: false
+
+    # Source-line flags — not part of apt-config, must grep
+    - name: Search sources.list* for trusted or allow-insecure flags @check_apt_verification
+      ansible.builtin.command:
+        cmd: >-
+          grep -rE '(^|\s)(trusted=yes|allow-insecure=yes)'
+          /etc/apt/sources.list /etc/apt/sources.list.d/
+      register: reg_trusted_sources
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    # Functional probe: apt-get update must not emit GPG errors
+    - name: Run apt-get update and capture output @check_apt_verification
+      ansible.builtin.command:
+        cmd: apt-get update
+      register: reg_apt_update
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Assert APT signature verification is enabled @check_apt_verification
+      ansible.builtin.assert:
+        that:
+          - >-
+            reg_apt_config.stdout_lines
+            | select('match', '^Acquire::AllowInsecureRepositories')
+            | select('search', '"true"')
+            | list | length == 0
+          - reg_trusted_sources.rc != 0
+          - "'GPG error' not in (reg_apt_update.stderr | default(''))"
+          - "'signatures couldn' not in (reg_apt_update.stderr | default(''))"
+        fail_msg: >-
+          APT signature verification is DISABLED or broken on {{ inventory_hostname }}.
+          Effective AllowInsecureRepositories:
+          {{ reg_apt_config.stdout_lines | select('match', '^Acquire::AllowInsecureRepositories') | list }}
+          Trusted/allow‑insecure source lines:
+          {{ reg_trusted_sources.stdout | default('') | trim }}
+          apt-get update stderr: {{ reg_apt_update.stderr | default('') | trim }}
+        success_msg: >-
+          APT signature verification is active on {{ inventory_hostname }}.
+  tags:
+    - ws
+    - bl
+    - sec
+    - check_apt_verification
+    

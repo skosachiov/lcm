@@ -55,6 +55,20 @@
     - ws
     - get_secure_boot_status
 
+- name: Ensure Secure Boot is enabled @ensure_secure_boot_enabled
+  ansible.builtin.assert:
+    that:
+      - secure_boot_status | bool
+    fail_msg: >-
+      Secure Boot is NOT enabled on {{ inventory_hostname }}.
+      mokutil: {{ mokutil_output.stdout | default('N/A') }}
+    success_msg: "Secure Boot is enabled on {{ inventory_hostname }}."    
+  tags:
+    - bl
+    - ws
+    - sec
+    - ensure_secure_boot_enabled
+
 - name: Standard luks uuid @standard_luks_uuid
   ignore_errors: "{{ansible_check_mode}}"
   block:

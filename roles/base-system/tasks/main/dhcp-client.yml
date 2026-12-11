@@ -44,3 +44,36 @@
   tags:
     - ws
     - dhclient_send_hardware_id
+
+- name: Verify any interface got IPv4 via DHCP @check_dhcp
+  block:
+    - name: Read all interfaces as JSON
+      ansible.builtin.command: ip -j addr show
+      register: reg_ip_addr
+      changed_when: false
+      check_mode: false
+    - name: Assert at least one non-loopback interface has a DHCP IPv4 @check_dhcp
+      ansible.builtin.assert:
+        that:
+          - >-
+            reg_ip_addr.stdout | from_json
+            | rejectattr('ifname', 'equalto', 'lo')
+            | map(attribute='addr_info', default=[]) | flatten
+            | selectattr('family', 'equalto', 'inet')
+            | selectattr('dynamic', 'defined') | selectattr('dynamic')
+            | list | length > 0
+        fail_msg: "No interface has a DHCP-assigned IPv4."
+        success_msg: >-
+          DHCP IPv4: {{
+            reg_ip_addr.stdout | from_json
+            | rejectattr('ifname', 'equalto', 'lo')
+            | map(attribute='addr_info', default=[]) | flatten
+            | selectattr('family', 'equalto', 'inet')
+            | selectattr('dynamic', 'defined') | selectattr('dynamic')
+            | map(attribute='local') | join(', ')
+          }}
+  tags:
+    - bl
+    - ws
+    - sec
+    - check_dhcp          
