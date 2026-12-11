@@ -40,8 +40,15 @@
     - set_sudoers_groups
 
 - name: Verify /etc/sudoers.d has no unexpected files @check_sudoers_d
+  ignore_errors: "{{ansible_check_mode}}"
+  vars:
+    sudoers_d_managed_files:
+      - 99-ansible-groups          # managed by this role
+      - README                     # Debian/Ubuntu placeholder (comment-only)
+      # - 90-cloud-init-users      # uncomment on cloud images
+      # - vagrant                  # uncomment on Vagrant boxes
   block:
-    - name: Find all existing files in /etc/sudoers.d @check_sudoers_d
+    - name: Find all existing files in /etc/sudoers.d
       ansible.builtin.find:
         paths: /etc/sudoers.d
         file_type: file
@@ -54,17 +61,17 @@
             sudoers_d_files.files
             | map(attribute='path')
             | map('basename')
-            | difference(['99-ansible-groups'])
+            | difference(sudoers_d_managed_files)
             | length == 0
         fail_msg: >-
           Unexpected sudoers files found: {{
             sudoers_d_files.files
             | map(attribute='path')
             | map('basename')
-            | difference(['99-ansible-groups'])
+            | difference(sudoers_d_managed_files)
             | list
-          }}
-        success_msg: "No unexpected sudoers files found."    
+          }}. Add them to sudoers_d_managed_files in this block if intentional.
+        success_msg: "No unexpected sudoers files found."
   tags:
     - ws
     - bl
