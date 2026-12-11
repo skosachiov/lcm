@@ -11,3 +11,6 @@
     name: rc-local
     enabled: 'yes'
     state: restarted
+
+- name: Update dconf database
+  command: dconf update    

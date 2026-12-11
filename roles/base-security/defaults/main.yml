@@ -70,3 +70,7 @@ var_sysctl_hardening:
   net.ipv4.conf.all.log_martians: '1'
   net.ipv4.conf.default.log_martians: '1'
   net.ipv4.ip_forward: '0'  
+
+var_gnome_idle_delay_seconds: 300
+var_gnome_lock_delay_seconds: 0
+var_gnome_lock_enabled: true

@@ -8,4 +8,5 @@
 | 2.3 | SSH Ignorerhosts                                                        | sshd_ignorerhosts           | {{ pull_status["sshd_ignorerhosts"] }} |
 | 2.4 | Dummy task with notag                                                   | dummy_tag                   | {{ pull_status["dummy_tag"] }} |
 | 3.1 | Ensure no nopasswd in sudoers                                           | sudo_remove_nopasswd        | {{ pull_status["sudo_remove_nopasswd"] }} |
+| 3.3 | Ensure dconf screen lock                                                | dconf_screensaver_apply     | {{ pull_status["dconf_screensaver_apply"] }} |
 +-----+-------------------------------------------------------------------------+-----------------------------+---------+
