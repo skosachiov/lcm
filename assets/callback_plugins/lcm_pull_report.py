@@ -17,7 +17,7 @@ description:
 
 STATUS_PRIORITY = {
     "NOT RUN": 0,
-    "UNREACH": 1,
+    "UNREACHABLE": 1,
     "FAILED": 2,
     "SKIPPED": 3,
     "OK": 4,
@@ -38,19 +38,12 @@ class CallbackModule(CallbackBase):
     def _record(self, result, status):
         task = result._task
         host = result._host.get_name()
-        if status in ("FAILED", "UNREACH"):
-            self._display.display(f"{status} [{host}] {task.get_name()}", stderr=True)
-        if "bl" not in task.tags:
-            return
 
         # A block can supply a report tag even when its children have distinct tags.
         statuses = self._statuses[host]
-        task_tags = set(task.tags)
-        while task is not None:
-            tag = (task.name or "").rpartition("@")[2].strip()
-            if tag in task_tags and STATUS_PRIORITY[status] > STATUS_PRIORITY[statuses[tag]]:
-                statuses[tag] = status
-            task = getattr(task, "_parent", None)
+        tag = (task.name or "").rpartition("@")[2].strip()
+        if STATUS_PRIORITY[status] > STATUS_PRIORITY[statuses[tag]]:
+            statuses[tag] = status
 
     def v2_runner_on_ok(self, result):
         self._record(result, "CHANGED" if result.is_changed() else "OK")
@@ -62,7 +55,7 @@ class CallbackModule(CallbackBase):
         self._record(result, "FAILED")
 
     def v2_runner_on_unreachable(self, result):
-        self._record(result, "UNREACH")
+        self._record(result, "UNREACHABLE")
 
     def v2_playbook_on_no_hosts_matched(self):
         self._display.display("No hosts matched.", stderr=True)
