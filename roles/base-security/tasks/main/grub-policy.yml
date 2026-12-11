@@ -1,7 +1,7 @@
 - name: Set grub2 password @set_grub2_password
   ignore_errors: "{{ansible_check_mode}}"
   block:
-    - name: Set grub2 password Hash @set_grub2_password_hash
+    - name: Set grub2 password Hash @set_grub2_password
       blockinfile:
         dest: /etc/grub.d/07_password
         block: |
@@ -11,7 +11,7 @@
             EOF
         create: true
       notify: Update grub
-    - name: Set grub2 password Unrestricted @set_grub2_password_unrestricted
+    - name: Set grub2 password Unrestricted @set_grub2_password
       lineinfile:
         dest: /etc/grub.d/10_linux
         line: 'CLASS="${CLASS} --unrestricted"'
@@ -20,7 +20,7 @@
         mode: 0700
         create: true
       notify: Update grub
-    - name: Set grub2 password Recovery preserve @set_grub2_password_recovery_preserve
+    - name: Set grub2 password Recovery preserve @set_grub2_password
       lineinfile:
         dest: /etc/grub.d/10_linux
         line: '    CLASS="--class gnu-linux --class gnu --class os"'
@@ -28,7 +28,7 @@
         state: present
         create: true
       notify: Update grub
-    - name: Set grub2 password Recovery @set_grub2_password_recovery
+    - name: Set grub2 password Recovery @set_grub2_password
       lineinfile:
         dest: /etc/grub.d/10_linux
         line: '    CLASS="--class gnu-linux --class gnu --class os --unrestricted"'
