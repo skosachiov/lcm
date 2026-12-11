@@ -1,10 +1,11 @@
 +-----+-------------------------------------------------------------------------+-----------------------------+---------+
 | N   | Task                                                                    | Tag                         | Status  |
 +-----+-------------------------------------------------------------------------+-----------------------------+---------+
-| 1.1 | A password is set on the bootloader                                     | set_grub2_password          | {{ pull_status["set_grub2_password"] | default("NOT RUN") }} |
-| 1.2 | The bootloader password is hashed                                       | check_superuser_pbkdf2_grub | {{ pull_status["check_superuser_pbkdf2_grub"] | default("NOT RUN") }} |
-| 2.1 | Block modification of boot parameters                                   | grub_kernel_args            | {{ pull_status["grub_kernel_args"] | default("NOT RUN") }} |
-| 2.2 | Auditd present                                                          | auditd_present              | {{ pull_status["auditd_present"] | default("NOT RUN") }} |
-| 2.3 | SSH Ignorerhosts                                                        | sshd_ignorerhosts           | {{ pull_status["sshd_ignorerhosts"] | default("NOT RUN") }} |
-| 3.1 | Ensure no nopasswd in sudoers                                           | sudo_remove_nopasswd        | {{ pull_status["sudo_remove_nopasswd"] | default("NOT RUN") }} |
+| 1.1 | A password is set on the bootloader                                     | set_grub2_password          | {{ pull_status["set_grub2_password"] }} |
+| 1.2 | The bootloader password is hashed                                       | check_superuser_pbkdf2_grub | {{ pull_status["check_superuser_pbkdf2_grub"] }} |
+| 2.1 | Block modification of boot parameters                                   | grub_kernel_args            | {{ pull_status["grub_kernel_args"] }} |
+| 2.2 | Auditd present                                                          | auditd_present              | {{ pull_status["auditd_present"] }} |
+| 2.3 | SSH Ignorerhosts                                                        | sshd_ignorerhosts           | {{ pull_status["sshd_ignorerhosts"] }} |
+| 2.4 | Dummy task with notag                                                   | dummy_tag                   | {{ pull_status["dummy_tag"] }} |
+| 3.1 | Ensure no nopasswd in sudoers                                           | sudo_remove_nopasswd        | {{ pull_status["sudo_remove_nopasswd"] }} |
 +-----+-------------------------------------------------------------------------+-----------------------------+---------+
