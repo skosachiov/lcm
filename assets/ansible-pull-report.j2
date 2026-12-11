@@ -6,4 +6,5 @@
 | 2.1 | Block modification of boot parameters                                   | grub_kernel_args            | {{ pull_status["grub_kernel_args"] | default("NOT RUN") }} |
 | 2.2 | Auditd present                                                          | auditd_present              | {{ pull_status["auditd_present"] | default("NOT RUN") }} |
 | 2.3 | SSH Ignorerhosts                                                        | sshd_ignorerhosts           | {{ pull_status["sshd_ignorerhosts"] | default("NOT RUN") }} |
+| 3.1 | Ensure no nopasswd in sudoers                                           | sudo_remove_nopasswd        | {{ pull_status["sudo_remove_nopasswd"] | default("NOT RUN") }} |
 +-----+-------------------------------------------------------------------------+-----------------------------+---------+
