@@ -1,8 +1,8 @@
-- name: Enable service systemd-timesyncd @service_systemd_timesyncd_enabled
+- name: Enable service systemd-timesyncd @systemd_timesyncd_enabled
   ignore_errors: "{{ ansible_check_mode }}"
   block:
-    - name: Ensure ntp and chrony are removed @service_systemd_timesyncd_enabled
-      tags: service_systemd_timesyncd_enabled
+    - name: Ensure ntp and chrony are removed @systemd_timesyncd_enabled
+      tags: systemd_timesyncd_enabled
       ansible.builtin.package:
         name:
           - ntp
@@ -10,19 +10,19 @@
         state: absent
       failed_when: false
 
-    - name: Ensure systemd-timesyncd is installed @service_systemd_timesyncd_enabled
-      tags: service_systemd_timesyncd_enabled
+    - name: Ensure systemd-timesyncd is installed @systemd_timesyncd_enabled
+      tags: systemd_timesyncd_enabled
       ansible.builtin.package:
         name: systemd-timesyncd
         state: present
       failed_when: false
 
-    - name: Gather package facts @service_systemd_timesyncd_enabled
-      tags: service_systemd_timesyncd_enabled
+    - name: Gather package facts @systemd_timesyncd_enabled
+      tags: systemd_timesyncd_enabled
       ansible.builtin.package_facts:
         manager: auto
 
-    - name: Enable and start systemd-timesyncd @service_systemd_timesyncd_enabled
+    - name: Enable and start systemd-timesyncd @systemd_timesyncd_enabled
       ansible.builtin.systemd:
         name: systemd-timesyncd
         enabled: true
@@ -32,13 +32,13 @@
       when: '"systemd-timesyncd" in ansible_facts.packages'
       tags:
         - reportable
-        - service_systemd_timesyncd_enabled
+        - systemd_timesyncd_enabled
   tags:
     - bl
     - ws
     - sec
     - mob
-    - service_systemd_timesyncd_enabled
+    - systemd_timesyncd_enabled
 
 - name: Systemd-timesyncd set internal pool via drop-in @systemd_timesyncd_set_internal_pool
   ignore_errors: "{{ ansible_check_mode }}"
@@ -77,10 +77,10 @@
     - mob
     - systemd_timesyncd_set_internal_pool
 
-- name: Systemd-timesyncd tracking @service_systemd_timesyncd_tracking
+- name: Systemd-timesyncd tracking @systemd_timesyncd_tracking
   block:
-    - name: Systemd-timesyncd tracking @service_systemd_timesyncd_tracking
-      tags: service_systemd_timesyncd_tracking
+    - name: Systemd-timesyncd tracking @systemd_timesyncd_tracking
+      tags: systemd_timesyncd_tracking
       shell: 'timedatectl show-timesync --property=Leap | grep "Leap=normal"'
       register: items
       changed_when: items.stdout_lines|length != 1
@@ -89,7 +89,7 @@
     - ws
     - sec
     - mob
-    - service_systemd_timesyncd_tracking
+    - systemd_timesyncd_tracking
 
 - name: Ensure permission 0644 on systemd-timesyncd config @file_0644_timesyncd_conf
   ignore_errors: "{{ ansible_check_mode }}"
