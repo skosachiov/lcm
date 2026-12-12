@@ -46,3 +46,49 @@
     - bl
     - ws
     - dconf_screensaver_apply
+
+- name: Ensure dconf system profile configuration file is present @dconf_remote_desktop_profile
+  ignore_errors: "{{ansible_check_mode}}"
+  ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/00-remote-desktop
+    mode: '0644'
+    content: |
+      [org/gnome/desktop/remote-desktop/rdp]
+      enable=false
+
+      [org/gnome/desktop/remote-desktop/vnc]
+      enable=false
+  notify: Update dconf database
+  tags:
+    - bl
+    - ws
+    - dconf_remote_desktop_profile
+
+- name: Ensure dconf lock file is present to enforce settings @dconf_remote_desktop_lock
+  ignore_errors: "{{ansible_check_mode}}"
+  ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/locks/remote-desktop
+    mode: '0644'
+    content: |
+      /org/gnome/desktop/remote-desktop/rdp/enable
+      /org/gnome/desktop/remote-desktop/vnc/enable
+  notify: Update dconf database
+  tags:
+    - bl
+    - ws
+    - dconf_remote_desktop_lock
+
+- name: Apply the settings via dconf (check-mode aware fallback) @dconf_remote_desktop_apply
+  ignore_errors: "{{ansible_check_mode}}"
+  community.general.dconf:
+    key: "{{ item.key }}"
+    value: "{{ item.value }}"
+    state: present
+  loop:
+    - { key: '/org/gnome/desktop/remote-desktop/rdp/enable', value: 'false' }
+    - { key: '/org/gnome/desktop/remote-desktop/vnc/enable', value: 'false' }
+  notify: Update dconf database
+  tags:
+    - bl
+    - ws
+    - dconf_remote_desktop_apply

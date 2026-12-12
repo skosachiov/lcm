@@ -389,24 +389,24 @@
     - sec
     - sshd_disable_x11forwarding
 
-- name: Set SSH Idle Timeout Interval @sshd_set_idle_timeout
+- name: Set SSH Idle Timeout Interval @sshd_set_aliveinterval
   ignore_errors: "{{ ansible_check_mode }}"
   block:
-    - name: Remove conflicting ClientAliveInterval @sshd_set_idle_timeout
-      tags: sshd_set_idle_timeout
+    - name: Remove conflicting ClientAliveInterval @sshd_set_aliveinterval
+      tags: sshd_set_aliveinterval
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*ClientAliveInterval\b
         state: absent
       loop: "{{ sshd_override_files }}"
-    - name: Set ClientAliveInterval 600 in 00-hardening.conf @sshd_set_idle_timeout
-      tags: sshd_set_idle_timeout
+    - name: Set ClientAliveInterval in 00-hardening.conf @sshd_set_aliveinterval
+      tags: sshd_set_aliveinterval
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
         mode: '0600'
         regexp: (?i)^\s*ClientAliveInterval\b
-        line: ClientAliveInterval 600
+        line: ClientAliveInterval 300
         validate: /usr/sbin/sshd -t -f %s
       notify: Sshd restarted
   tags:
@@ -414,26 +414,26 @@
     - reportable
     - ws
     - sec
-    - sshd_set_idle_timeout
+    - sshd_set_aliveinterval
 
-- name: Set SSH Client Alive Count Max @sshd_set_keepalive
+- name: Set SSH Client Alive Count Max @sshd_set_alivecountmax
   ignore_errors: "{{ ansible_check_mode }}"
   block:
-    - name: Remove conflicting ClientAliveCountMax @sshd_set_keepalive
-      tags: sshd_set_keepalive
+    - name: Remove conflicting ClientAliveCountMax @sshd_set_alivecountmax
+      tags: sshd_set_alivecountmax
       lineinfile:
         path: "{{ item }}"
         regexp: (?i)^\s*ClientAliveCountMax\b
         state: absent
       loop: "{{ sshd_override_files }}"
-    - name: Set ClientAliveCountMax 1 in 00-hardening.conf @sshd_set_keepalive
-      tags: sshd_set_keepalive
+    - name: Set ClientAliveCountMax 1 in 00-hardening.conf @sshd_set_alivecountmax
+      tags: sshd_set_alivecountmax
       lineinfile:
         path: /etc/ssh/sshd_config.d/00-hardening.conf
         create: true
         mode: '0600'
         regexp: (?i)^\s*ClientAliveCountMax\b
-        line: ClientAliveCountMax 1
+        line: ClientAliveCountMax 3
         validate: /usr/sbin/sshd -t -f %s
       notify: Sshd restarted
   tags:
@@ -441,7 +441,7 @@
     - reportable
     - ws
     - sec
-    - sshd_set_keepalive
+    - sshd_set_alivecountmax
 
 - name: Set SSH MaxSessions limit @sshd_set_max_sessions
   ignore_errors: "{{ ansible_check_mode }}"
@@ -525,6 +525,36 @@
     - reportable
     - sec
     - sshd_set_allowusers
+
+- name: Check SSHD AllowUsers entries contain ip @sshd_check_allowusers_ip
+  block:
+    - name: Read effective SSHD AllowUsers @sshd_check_allowusers_ip
+      shell:
+        cmd: |
+          set -o pipefail
+          /usr/sbin/sshd -T | awk '/^allowusers / {for (i=2; i<=NF; i++) print $i}'
+        executable: /bin/bash
+      register: sshd_allowusers_effective
+      changed_when: false
+      failed_when: false
+      check_mode: false
+    - name: Assert every AllowUsers entry contains ip @sshd_check_allowusers_ip
+      ignore_errors: "{{ ansible_check_mode }}"
+      vars:
+        bad_allowusers: "{{ sshd_allowusers_effective.stdout_lines | reject('search', '@') | list }}"
+      assert:
+        that:
+          - sshd_allowusers_effective.rc == 0
+          - sshd_allowusers_effective.stdout_lines | length > 0
+          - bad_allowusers | length == 0
+        fail_msg: "AllowUsers missing @: {{ bad_allowusers }}"
+        success_msg: "All AllowUsers entries contain @: {{ sshd_allowusers_effective.stdout_lines }}"
+  tags:
+    - ws
+    - bl
+    - reportable
+    - sec
+    - sshd_check_allowusers_ip
 
 - name: SSHD MaxStartups @sshd_maxstartups
   ignore_errors: "{{ ansible_check_mode }}"
