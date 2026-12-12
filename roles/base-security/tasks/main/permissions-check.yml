@@ -572,3 +572,40 @@
     - ws
     - sec
     - check_ww_sticky    
+
+- name: Check no SUID/SGID files in home folders @check_home_suid
+  block:
+    - name: Find SUID/SGID files in home folders @check_home_suid
+      tags: check_home_suid
+      ansible.builtin.shell: |
+        find /home -xdev -type f \( -perm -4000 -o -perm -2000 \) \
+          -printf '%m %u %g %p\n' 2>/dev/null
+      register: home_suid
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Read /home mount options @check_home_suid
+      tags: check_home_suid
+      ansible.builtin.shell: |
+        findmnt -no OPTIONS /home 2>/dev/null || true
+      register: home_mnt_opts
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Report SUID/SGID files in home folders @check_home_suid
+      tags: check_home_suid
+      ansible.builtin.debug:
+        msg:
+          - "SUID/SGID files in /home ({{ (home_suid.stdout_lines | default([])) | length }}): {{ home_suid.stdout_lines | default([]) }}"
+          - "/home mount options: {{ (home_mnt_opts.stdout | default('')) | trim }}"
+      changed_when: >-
+        ((home_suid.stdout_lines | default([])) | length > 0)
+        or ('nosuid' not in (home_mnt_opts.stdout | default('')))
+  when: var_profile in ["admin", "superadmin"]
+  tags:
+    - bl
+    - ws
+    - sec
+    - check_home_suid    
