@@ -1,29 +1,29 @@
-- name: Fapolicyd active @fapolicyd_active
+- name: Fapolicyd active @fapolicyd_is_configured
   ignore_errors: "{{ansible_check_mode}}"
   block:
-    - name: Fapolicyd active Package facts @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Package facts @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       package_facts:
         manager: auto
-    - name: Fapolicyd active Mask if not present @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Mask if not present @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       command: systemctl mask fapolicyd
       when: ansible_facts.packages['fapolicyd'] is undefined
-    - name: Fapolicyd active Present @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Present @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       package:
         name:
           - fapolicyd
         state: latest
       register: result
-    - name: Fapolicyd active File @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active File @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       file:
         path: '/etc/fapolicyd/rules.d'
         state: directory
         mode: '0640'
-    - name: Fapolicyd active Templates @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Templates @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       template:
         src: "{{item}}"
         dest: '/etc/fapolicyd/rules.d/{{(item|basename).split(".")[0]}}.rules'
@@ -31,14 +31,14 @@
       with_fileglob:
         - "{{playbook_dir}}/roles/fapolicyd/templates/*"
       notify: Fapolicyd reload rules
-    - name: Fapolicyd active Stat ou @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Stat ou @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       stat:
         path: "{{playbook_dir}}/inventories/ou/{{var_ou_guid}}/files/fapolicyd"
       register: ou_fapolicyd_dir
       when: var_ou_guid is defined
-    - name: Fapolicyd active Templates ou @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Templates ou @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       template:
         src: "{{item}}"
         dest: '/etc/fapolicyd/rules.d/{{(item|basename).split(".")[0]}}.rules'
@@ -47,15 +47,15 @@
         - "{{playbook_dir}}/inventories/ou/{{var_ou_guid}}/files/fapolicyd/*"
       when: ou_fapolicyd_dir.stat.exists
       notify: Fapolicyd reload rules
-    - name: Fapolicyd active Copy @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Copy @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       copy:
         src: "{{playbook_dir}}/inventories/distribution/{{ansible_distribution}}/{{ansible_distribution_major_version}}/files/fapolicyd/fapolicyd.trust"
         dest: /etc/fapolicyd/
         mode: go-rwx
       notify: Fapolicyd update
-    - name: Fapolicyd active Trust @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Trust @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       copy:
         src: "{{item}}"
         dest: '/etc/fapolicyd/trust.d/'
@@ -63,57 +63,61 @@
       with_fileglob:
         - "{{playbook_dir}}/inventories/distribution/{{ansible_distribution}}/{{ansible_distribution_major_version}}/files/fapolicyd/trust.d/*"
       notify: Fapolicyd update
-    - name: Fapolicyd active Lineinfile @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Lineinfile @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       lineinfile:
         dest: /etc/fapolicyd/fapolicyd.conf
         regexp: ^permissive
         line: permissive = 0
       notify: Fapolicyd restarted
-    - name: Fapolicyd active Lineinfile @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Lineinfile @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       lineinfile:
         dest: /etc/fapolicyd/fapolicyd.conf
         regexp: ^db_max_size
         line: db_max_size = 512
       notify: Fapolicyd restarted
-    - name: Fapolicyd active Lineinfile @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Lineinfile @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       lineinfile:
         dest: /etc/fapolicyd/fapolicyd.conf
         regexp: ^integrity
         line: integrity = sha256
       notify: Fapolicyd restarted
-    - name: Fapolicyd active Lineinfile @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Lineinfile @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       lineinfile:
         dest: /etc/fapolicyd/fapolicyd.conf
         regexp: ^trust
         line: "trust = {{'debdb' if ansible_pkg_mgr == 'apt' else 'rpmdb'}},file"
       notify: Fapolicyd restarted
-    - name: Fapolicyd active Unmask @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Unmask @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       changed_when: false
       command: systemctl unmask fapolicyd
-    - name: Fapolicyd active Enabled @fapolicyd_active
-      tags: fapolicyd_active
-      service:
-        name: fapolicyd
-        enabled: true
-    - name: Fapolicyd active Started @fapolicyd_active
-      tags: fapolicyd_active
-      service:
-        name: fapolicyd
-        state: started
   rescue:
-    - name: Fapolicyd active Failed @fapolicyd_active
-      tags: fapolicyd_active
+    - name: Fapolicyd active Failed @fapolicyd_is_configured
+      tags: fapolicyd_is_configured
       debug:
-        msg: "Fapolicyd active Failed"
+        msg: "Fapolicyd configure Failed"
   when:
     - var_fapolicyd_service is defined
     - var_fapolicyd_service
   tags:
+    - ws
+    - sec
+    - fapolicyd_is_configured
+
+- name: Fapolicyd active Started @fapolicyd_active
+  service:
+    name: fapolicyd
+    state: started
+    enabled: true 
+  when:
+    - var_fapolicyd_service is defined
+    - var_fapolicyd_service    
+  tags:
+    - bl
     - ws
     - sec
     - fapolicyd_active

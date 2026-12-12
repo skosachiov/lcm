@@ -17,6 +17,7 @@
     reload: true
     ignoreerrors: true
   tags:
+    - bl
     - ws
     - sec
     - mob

@@ -1,0 +1,61 @@
+- name: Disable virtual terminals on Linux 6.12 @virtual_terminals_disabled
+  block:
+    - name: Ensure logind drop-in directory exists @virtual_terminals_disabled
+      ignore_errors: "{{ansible_check_mode}}"
+      file:
+        path: /etc/systemd/logind.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+    - name: Disable systemd auto-spawned virtual terminals @virtual_terminals_disabled
+      ignore_errors: "{{ansible_check_mode}}"
+      copy:
+        dest: /etc/systemd/logind.conf.d/90-disable-vt.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [Login]
+          NAutoVTs=0
+          ReserveVT=0
+      notify: Reload systemd-logind
+    - name: Mask getty@.service @virtual_terminals_disabled
+      ignore_errors: "{{ansible_check_mode}}"
+      systemd_service:
+        name: getty@.service
+        masked: true
+        daemon_reload: true
+    - name: Inspect active getty@tty instances @virtual_terminals_disabled
+      shell:
+        cmd: |
+          systemctl list-units --type=service --state=active --no-legend 'getty@tty*.service' \
+            | awk '{print $1}'
+      register: active_gettys
+      changed_when: false
+      check_mode: false
+    - name: Stop active getty@tty instances @virtual_terminals_disabled
+      ignore_errors: "{{ansible_check_mode}}"
+      systemd_service:
+        name: "{{ item }}"
+        state: stopped
+      loop: "{{ active_gettys.stdout_lines }}"
+    - name: Inspect vtconsole bindings @virtual_terminals_disabled
+      shell:
+        cmd: |
+          for d in /sys/class/vtconsole/vtcon*; do
+            [ -r "$d/name" ] && [ -r "$d/bind" ] || continue
+            grep -q 'frame buffer device' "$d/name" || continue
+            [ "$(cat "$d/bind")" = "1" ] && echo "$d/bind"
+          done
+      register: bound_fbcons
+      changed_when: false
+      check_mode: false
+    - name: Unbind framebuffer console @virtual_terminals_disabled
+      shell: "echo 0 > {{ item }}"
+      loop: "{{ bound_fbcons.stdout_lines }}"
+  tags:
+    - bl
+    - ws
+    - sec
+    - virtual_terminals_disabled

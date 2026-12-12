@@ -14,3 +14,8 @@
 
 - name: Update dconf database
   command: dconf update    
+
+- name: Reload systemd-logind
+  service:
+    name: systemd-logind
+    state: reloaded
