@@ -109,6 +109,7 @@
     - fapolicyd_is_configured
 
 - name: Fapolicyd active Started @fapolicyd_active
+  ignore_errors: "{{ansible_check_mode}}"
   service:
     name: fapolicyd
     state: started
