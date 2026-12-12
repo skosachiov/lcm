@@ -127,25 +127,44 @@
     - pam_mkhomedir
 
 - name: Check domain auth status @check_domain_auth
-  ignore_errors: "{{ansible_check_mode}}"
   block:
-    - name: Check SSSD domain status @check_domain_auth
+    - name: Discover joined SSSD domains
       command:
-        cmd: sssctl status
-      register: sssctl_status_out
+        cmd: sssctl domain-list
+      register: sssd_domain_list
       changed_when: false
       failed_when: false
       check_mode: false
-    - name: Assert SSSD domain auth is active @check_domain_auth
-      ignore_errors: "{{ansible_check_mode}}"
+    - name: Fail clearly if no domains are joined @check_domain_auth
       assert:
         that:
-          - sssctl_status_out.rc == 0
-          - "'Online status: Online' in sssctl_status_out.stdout"
+          - sssd_domain_list.rc == 0
+          - sssd_domain_list.stdout_lines | length > 0
         fail_msg: >-
-          SSSD domain check failed (rc={{ sssctl_status_out.rc }}):
-          {{ sssctl_status_out.stderr or sssctl_status_out.stdout }}
-        success_msg: SSSD domain auth is online
+          No SSSD domains found. The host may not be joined to a domain.
+          (sssctl domain-list rc={{ sssd_domain_list.rc }}):
+          {{ sssd_domain_list.stderr or sssd_domain_list.stdout }}
+      when: sssd_domain_list.rc == 0
+    - name: Check status of each joined domain @check_domain_auth
+      command:
+        cmd: sssctl domain-status {{ item }}
+      loop: "{{ sssd_domain_list.stdout_lines }}"
+      register: sssd_domain_status
+      changed_when: false
+      failed_when: false
+      check_mode: false
+    - name: Assert all domains are online @check_domain_auth
+      assert:
+        that:
+          - item.rc == 0
+          - "'Online status: Online' in item.stdout"
+        fail_msg: >-
+          Domain check failed for "{{ item.item }}" (rc={{ item.rc }}):
+          {{ item.stderr or item.stdout }}
+        success_msg: "Domain {{ item.item }} is online"
+      loop: "{{ sssd_domain_status.results }}"
+      loop_control:
+        label: "{{ item.item }}"
   tags:
     - bl
     - ws
