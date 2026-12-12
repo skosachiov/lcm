@@ -36,20 +36,37 @@
   ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Gather the package facts @daily_unattended_upgrades_deb
-      tags: daily_unattended_upgrades_deb
       package_facts:
         manager: auto
     - name: Enable service unattended-upgrades @daily_unattended_upgrades_deb
-      tags: daily_unattended_upgrades_deb
       service:
         name: unattended-upgrades
         enabled: 'yes'
         state: started
+    - name: Check if all unattended updates are installed @daily_unattended_upgrades_deb
+      ansible.builtin.command:
+        cmd: unattended-upgrade --dry-run
+      register: unattended_dry_run
+      failed_when: false
+      changed_when: >-
+        not ('All upgrades installed' in unattended_dry_run.stdout
+             or 'No packages found' in unattended_dry_run.stdout)
+      check_mode: false
+    - name: Report unattended upgrade status @daily_unattended_upgrades_deb
+      ansible.builtin.debug:
+        msg: >-
+          {{
+            'All updates are installed'
+            if not unattended_dry_run.changed
+            else 'Updates are pending'
+          }}
+      changed_when: false
   when: ansible_pkg_mgr == 'apt'
   tags:
+    - bl
     - ws
     - sec
-    - daily_unattended_upgrades_deb
+    - daily_unattended_upgrades_deb    
 
 - name: Dnf automatic @unattended_security_upgrades_dnf
   ignore_errors: "{{ansible_check_mode}}"
