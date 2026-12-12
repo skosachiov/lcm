@@ -81,3 +81,78 @@
   tags:
     - ws
     - check_luks_pw_date
+
+- name: Check LUKS cipher is aes-xts-plain64 @check_luks_cipher
+  ignore_errors: "{{ansible_check_mode}}"
+  block:
+    - name: Check LUKS cipher Get cipher @check_luks_cipher
+      tags: check_luks_cipher
+      changed_when: false
+      failed_when: false
+      shell: |
+        LANG=C.UTF-8 cryptsetup luksDump $(blkid | grep LUKS | cut -f 1 -d ":") | awk -F': *' '
+          {
+            key = tolower($1)
+            gsub(/^[[:space:]]+|[[:space:]]+$/, "", key)
+          }
+          key == "cipher"      { cipher = $2; gsub(/^[[:space:]]+|[[:space:]]+$/, "", cipher) }
+          key == "cipher name" { name   = $2; gsub(/^[[:space:]]+|[[:space:]]+$/, "", name) }
+          key == "cipher mode" { mode   = $2; gsub(/^[[:space:]]+|[[:space:]]+$/, "", mode) }
+          END {
+            if (cipher != "")                  print cipher
+            else if (name != "" && mode != "") print name "-" mode
+            else                               print "UNKNOWN"
+          }
+        '
+      register: luks_cipher
+
+    - name: Check LUKS cipher Is aes-xts-plain64 @check_luks_cipher
+      tags: check_luks_cipher
+      debug:
+        msg: "LUKS cipher is {{ (luks_cipher.stdout | trim) or 'UNKNOWN' }}, expected aes-xts-plain64"
+      changed_when: (luks_cipher.stdout | trim) != 'aes-xts-plain64'
+  when: var_profile in ["admin", "superadmin"]
+  tags:
+    - bl
+    - ws
+    - check_luks_cipher    
+
+- name: Check LUKS keyslots number @check_luks_keyslots
+  ignore_errors: "{{ansible_check_mode}}"
+  block:
+    - name: Check LUKS keyslots Get count @check_luks_keyslots
+      tags: check_luks_keyslots
+      changed_when: false
+      failed_when: false
+      shell: |
+        LANG=C.UTF-8 cryptsetup luksDump $(blkid | grep LUKS | cut -f 1 -d ":") | awk '
+          /^Version:/                        { found = 1 }
+          /^Key Slot [0-9]+: ENABLED/        { count++; next }
+          /^Keyslots:/                       { in_keys = 1; next }
+          /^[A-Za-z]/                        { in_keys = 0 }
+          in_keys && /^[[:space:]]*[0-9]+:/  { count++ }
+          END {
+            if (found) print count + 0
+            else       print "UNKNOWN"
+          }
+        '
+      register: luks_keyslots
+
+    - name: Check LUKS keyslots Is <= 3 @check_luks_keyslots
+      tags: check_luks_keyslots
+      debug:
+        msg: >-
+          {{
+            'Cannot determine LUKS keyslots'
+            if (luks_keyslots.stdout | trim) == 'UNKNOWN'
+            else 'LUKS has ' ~ (luks_keyslots.stdout | trim) ~ ' active keyslot(s), expected <= 3'
+          }}
+      changed_when: >-
+        (luks_keyslots.stdout | trim) == 'UNKNOWN'
+        or (luks_keyslots.stdout | trim | int) > 3
+  when: var_profile in ["admin", "superadmin"]
+  tags:
+    - bl
+    - ws
+    - check_luks_keyslots
+    
