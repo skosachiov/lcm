@@ -1,0 +1,39 @@
+- name: Get secure boot status @get_secure_boot_status
+  ignore_errors: "{{ansible_check_mode}}"
+  block:
+    - name: Check Secure Boot status with mokutil @get_secure_boot_status
+      tags: check_secure_boot_status_with_mokutil
+      command: mokutil --sb-state
+      register: mokutil_output
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Set secure_boot variable @get_secure_boot_status
+      tags: set_secure_boot_variable
+      set_fact:
+        secure_boot_status: "{{ 'SecureBoot enabled' in mokutil_output.stdout }}"
+
+    - name: Flag if Secure Boot is disabled @get_secure_boot_status
+      tags: flag_secure_boot_disabled
+      ansible.builtin.debug:
+        msg: "Secure Boot is NOT enabled"
+      changed_when: not (secure_boot_status | bool)
+
+    - name: Get crypto luks device @get_secure_boot_status
+      tags: get_crypto_luks_device
+      command: blkid -t TYPE=crypto_LUKS -o device
+      register: result
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Set crypto luks device @get_secure_boot_status
+      tags: set_crypto_luks_device
+      set_fact:
+        crypto_luks_device: "{{ result.stdout }}"
+  when: var_secure_boot
+  tags:
+    - bl
+    - ws
+    - get_secure_boot_status
