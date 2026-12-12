@@ -3,27 +3,36 @@
     - name: Check LUKS on rootfs Get disk @check_luks_ratio
       tags: check_luks_ratio
       changed_when: false
+      check_mode: false
       shell: LANG=C.UTF-8 lsblk -rbo TYPE,SIZE | awk '$1=="disk"{sum+=$2} END{print sum}'
       register: sizedisk
+
     - name: Check LUKS on rootfs Get crypto @check_luks_ratio
       tags: check_luks_ratio
       changed_when: false
+      check_mode: false
       shell: LANG=C.UTF-8 lsblk -rbo TYPE,SIZE | awk '$1=="crypt"{sum+=$2} END{print sum}'
       register: sizecrypt
+
     - name: Check LUKS on rootfs Set fact @check_luks_ratio
       tags: check_luks_ratio
       set_fact:
         sizecrypt:
           stdout_lines:
             - '0'
-      when: sizecrypt.stdout_lines|length == 0
+      when: (sizecrypt.stdout_lines | default([])) | length == 0
+
     - name: Check LUKS on rootfs Get crypto @check_luks_ratio
       tags: check_luks_ratio
       debug:
         msg: "A large percentage of disk space is unencrypted"
-      changed_when: (sizecrypt.stdout_lines[0]|int / sizedisk.stdout_lines[0]|int) < 0.90
+      changed_when: >-
+        (sizedisk.stdout_lines[0] | int) > 0
+        and
+        ((sizecrypt.stdout_lines[0] | int) / (sizedisk.stdout_lines[0] | int)) < 0.90
   when: var_profile in ["admin", "superadmin"]
   tags:
+    - bl
     - ws
     - check_luks_ratio
 
@@ -155,4 +164,3 @@
     - bl
     - ws
     - check_luks_keyslots
-    
