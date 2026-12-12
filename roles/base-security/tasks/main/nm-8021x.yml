@@ -1,0 +1,25 @@
+- name: Check NetworkManager 802.1X keys are TPM2-backed @check_nm_8021x_tpm2
+  block:
+    - name: Grep NetworkManager profiles for TPM2 key references @check_nm_8021x_tpm2
+      shell:
+        cmd: |
+          set -o pipefail
+          grep -rnE '^private-key=pkcs11:' /etc/NetworkManager/system-connections/ \
+            || grep -rl -- '-----BEGIN TSS2 PRIVATE KEY-----' /etc/NetworkManager/
+        executable: /bin/bash
+      register: nm_tpm2_grep
+      changed_when: false
+      failed_when: false
+      check_mode: false
+    - name: Assert TPM2 key reference exists @check_nm_8021x_tpm2
+      ignore_errors: "{{ansible_check_mode}}"
+      assert:
+        that:
+          - nm_tpm2_grep.rc == 0
+        fail_msg: "No pkcs11: private-key or TSS2 PRIVATE KEY found under /etc/NetworkManager/"
+        success_msg: "TPM2 key reference found: {{ nm_tpm2_grep.stdout_lines }}"
+  tags:
+    - bl
+    - ws
+    - sec
+    - check_nm_8021x_tpm2

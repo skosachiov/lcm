@@ -126,3 +126,28 @@
     - ws
     - pam_mkhomedir
 
+- name: Check domain auth status @check_domain_auth
+  ignore_errors: "{{ansible_check_mode}}"
+  block:
+    - name: Check SSSD domain status @check_domain_auth
+      command:
+        cmd: sssctl status
+      register: sssctl_status_out
+      changed_when: false
+      failed_when: false
+      check_mode: false
+    - name: Assert SSSD domain auth is active @check_domain_auth
+      ignore_errors: "{{ansible_check_mode}}"
+      assert:
+        that:
+          - sssctl_status_out.rc == 0
+          - "'Online status: Online' in sssctl_status_out.stdout"
+        fail_msg: >-
+          SSSD domain check failed (rc={{ sssctl_status_out.rc }}):
+          {{ sssctl_status_out.stderr or sssctl_status_out.stdout }}
+        success_msg: SSSD domain auth is online
+  tags:
+    - bl
+    - ws
+    - sec
+    - check_domain_auth
