@@ -18,10 +18,10 @@ description:
 STATUS_PRIORITY = {
     "NOT RUN": 0,
     "UNREACHABLE": 1,
-    "FAILED": 2,
-    "SKIPPED": 3,
-    "OK": 4,
-    "CHANGED": 5,
+    "SKIPPED": 2,
+    "OK": 3,
+    "CHANGED": 4,
+    "FAILED": 5,    
 }
 
 STATUS_WIDTH = 7
