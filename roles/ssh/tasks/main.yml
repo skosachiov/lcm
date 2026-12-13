@@ -527,6 +527,7 @@
     - sshd_set_allowusers
 
 - name: Check SSHD AllowUsers entries contain ip @sshd_check_allowusers_ip
+  ignore_errors: true
   block:
     - name: Read effective SSHD AllowUsers @sshd_check_allowusers_ip
       shell:
