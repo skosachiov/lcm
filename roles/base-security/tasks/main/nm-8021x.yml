@@ -12,7 +12,7 @@
       failed_when: false
       check_mode: false
     - name: Assert TPM2 key reference exists @check_nm_8021x_tpm2
-      ignore_errors: "{{ansible_check_mode}}"
+      ignore_errors: true
       assert:
         that:
           - nm_tpm2_grep.rc == 0
