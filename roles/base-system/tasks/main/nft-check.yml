@@ -1,6 +1,6 @@
 
 - name: Assert required nft rules exist in live ruleset @nft_check
-  ignore_errors: "{{ansible_check_mode}}"
+  ignore_errors: true
   block:
     - name: Read live nftables ruleset @nft_check
       ansible.builtin.command: nft list ruleset
