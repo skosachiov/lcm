@@ -277,3 +277,27 @@
     - ws
     - sec
     - check_listening_ports
+
+- name: Assert required nft rules exist in live ruleset @nft_check
+  ignore_errors: "{{ansible_check_mode}}"
+  block:
+    - name: Read live nftables ruleset @nft_check
+      ansible.builtin.command: nft list ruleset
+      register: _nft
+      changed_when: false
+      check_mode: false
+    - name: Verify each required rule is present @nft_check
+      ansible.builtin.assert:
+        that: >-
+          (item | regex_replace('\s+', ' '))
+          in (_nft.stdout | regex_replace('\bcounter(\s+packets\s+\d+\s+bytes\s+\d+)?\b', '') | regex_replace('\s+', ' '))
+        fail_msg: "Missing nft rule: {{ item }}"
+        success_msg: "OK: {{ item }}"
+        quiet: true
+      loop: "{{ var_nft_required_rules }}"    
+  tags:
+    - bl
+    - ws
+    - sec
+    - nft_check
+

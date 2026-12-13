@@ -4,13 +4,31 @@
     - name: Populate service facts @forbidden_services
       tags: populate_service_facts
       ansible.builtin.service_facts:
+
+    - name: Determine forbidden services present on host @forbidden_services
+      ansible.builtin.set_fact:
+        _forbidden_services_present: >-
+          {{
+            (var_forbidden_services | default([]))
+            | select('in',
+                (ansible_facts.services.keys() | list)
+                + (ansible_facts.services.keys() | map('regex_replace', '\.service$', '') | list)
+              )
+            | unique
+            | list
+          }}
+
     - name: Stop and disable forbidden services @forbidden_services
       ansible.builtin.service:
         name: "{{ item }}"
         state: stopped
         enabled: false
-      loop: "{{ var_forbidden_services | default([]) }}"
-      when: item in ansible_facts.services or (item ~ '.service') in ansible_facts.services
+      loop: "{{ _forbidden_services_present }}"
+
+    - name: No forbidden services present — nothing to do @forbidden_services
+      ansible.builtin.debug:
+        msg: "OK — no forbidden services are installed/registered on this host."
+      when: _forbidden_services_present | length == 0
   when: var_installation_type not in ["server", "distribution-point"]
   tags:
     - bl
