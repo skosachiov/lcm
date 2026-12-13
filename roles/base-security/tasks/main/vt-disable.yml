@@ -48,6 +48,7 @@
             grep -q 'frame buffer device' "$d/name" || continue
             [ "$(cat "$d/bind")" = "1" ] && echo "$d/bind"
           done
+          exit 0
       register: bound_fbcons
       changed_when: false
       check_mode: false
