@@ -611,3 +611,26 @@
     - ws
     - sec
     - check_home_suid    
+
+- name: Check all file objects have valid owner and group @check_file_ownership
+  block:
+    - name: Find files without valid owner or group @check_file_ownership
+      tags: check_file_ownership
+      ansible.builtin.shell: |
+        find / -xdev \( -nouser -o -nogroup \) -printf '%u %g %p\n' 2>/dev/null
+      register: orphaned_files
+      changed_when: false
+      failed_when: false
+      check_mode: false
+    - name: Report files without valid owner or group @check_file_ownership
+      tags: check_file_ownership
+      ansible.builtin.debug:
+        msg: "Files without valid owner or group ({{ (orphaned_files.stdout_lines | default([])) | length }}): {{ orphaned_files.stdout_lines | default([]) }}"
+      changed_when: (orphaned_files.stdout_lines | default([])) | length > 0
+  when: var_profile in ["admin", "superadmin"]
+  tags:
+    - bl
+    - reportable
+    - ws
+    - sec
+    - check_file_ownership
