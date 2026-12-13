@@ -1,7 +1,24 @@
+- name: Ensure dconf system-wide directories exist @dconf_screensaver
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  loop:
+    - /etc/dconf/db/local.d
+    - /etc/dconf/db/local.d/locks
+  tags:
+    - bl
+    - ws
+    - dconf_screensaver_profile
+    - dconf_screensaver_lock
+
 - name: Ensure dconf system profile configuration file is present @dconf_screensaver_profile
-  ignore_errors: "{{ansible_check_mode}}"
   ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/00-screensaver
+    owner: root
+    group: root
     mode: '0644'
     content: |
       [org/gnome/desktop/session]
@@ -17,9 +34,10 @@
     - dconf_screensaver_profile
 
 - name: Ensure dconf lock file is present to enforce settings @dconf_screensaver_lock
-  ignore_errors: "{{ansible_check_mode}}"
   ansible.builtin.copy:
     dest: /etc/dconf/db/local.d/locks/screensaver
+    owner: root
+    group: root
     mode: '0644'
     content: |
       /org/gnome/desktop/session/idle-delay
@@ -31,22 +49,23 @@
     - ws
     - dconf_screensaver_lock
 
-- name: Apply the settings via dconf (check-mode aware fallback) @dconf_screensaver_apply
-  ignore_errors: "{{ansible_check_mode}}"
+- name: Apply settings to the current session (best effort) @dconf_screensaver_apply
   community.general.dconf:
     key: "{{ item.key }}"
     value: "{{ item.value }}"
     state: present
   loop:
-    - { key: '/org/gnome/desktop/session/idle-delay', value: "{{ var_gnome_idle_delay_seconds }}" }
-    - { key: '/org/gnome/desktop/screensaver/lock-enabled', value: "{{ var_gnome_lock_enabled }}" }
-    - { key: '/org/gnome/desktop/screensaver/lock-delay', value: "{{ var_gnome_lock_delay_seconds }}" }
-  notify: Update dconf database
+    - { key: '/org/gnome/desktop/session/idle-delay',           value: "{{ var_gnome_idle_delay_seconds }}" }
+    - { key: '/org/gnome/desktop/screensaver/lock-enabled',     value: "{{ var_gnome_lock_enabled | lower }}" }
+    - { key: '/org/gnome/desktop/screensaver/lock-delay',       value: "{{ var_gnome_lock_delay_seconds }}" }
+  when: ansible_env.DBUS_SESSION_BUS_ADDRESS is defined
+  failed_when: false
   tags:
     - bl
     - reportable
     - ws
     - dconf_screensaver_apply
+
 
 - name: Ensure dconf system profile configuration file is present @dconf_remote_desktop_profile
   ignore_errors: "{{ansible_check_mode}}"
