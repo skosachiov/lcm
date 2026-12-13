@@ -540,7 +540,6 @@
       failed_when: false
       check_mode: false
     - name: Assert every AllowUsers entry contains ip @sshd_check_allowusers_ip
-      ignore_errors: "{{ ansible_check_mode }}"
       vars:
         bad_allowusers: "{{ sshd_allowusers_effective.stdout_lines | reject('search', '@') | list }}"
       assert:
