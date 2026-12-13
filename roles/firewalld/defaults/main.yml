@@ -22,6 +22,3 @@ var_listening_ports_blacklist:
   - "tcp :::445"
   - "tcp :::80"
   - "tcp :::21"
-
-var_nft_required_rules:
-  - "tcp dport 22 accept"

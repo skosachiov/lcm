@@ -4,3 +4,6 @@ var_skel_dir: skel/
 var_swapfile_path: /swapfile
 var_swapfile_size: 8589934592
 var_swapfile_minsize: 3221225472
+
+var_nft_required_rules:
+  - "tcp dport 22 accept"
