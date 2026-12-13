@@ -569,6 +569,7 @@
       changed_when: (ww_nosticky.stdout_lines | default([])) | length > 0
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - check_ww_sticky    
@@ -606,6 +607,7 @@
   when: var_profile in ["admin", "superadmin"]
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - check_home_suid    

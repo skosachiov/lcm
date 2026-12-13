@@ -56,6 +56,7 @@
       loop: "{{ bound_fbcons.stdout_lines }}"
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - virtual_terminals_disabled

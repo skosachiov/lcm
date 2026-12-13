@@ -32,6 +32,7 @@
   when: var_installation_type not in ["server", "distribution-point"]
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - forbidden_services

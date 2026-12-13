@@ -18,6 +18,7 @@
       loop: "{{ var_nft_required_rules }}"    
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - nft_check

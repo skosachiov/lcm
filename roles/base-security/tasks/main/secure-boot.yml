@@ -35,5 +35,6 @@
   when: var_secure_boot
   tags:
     - bl
+    - reportable
     - ws
     - get_secure_boot_status

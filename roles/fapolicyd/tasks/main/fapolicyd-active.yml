@@ -119,6 +119,7 @@
     - var_fapolicyd_service    
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - fapolicyd_active

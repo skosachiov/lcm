@@ -64,6 +64,7 @@
   when: ansible_pkg_mgr == 'apt'
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - daily_unattended_upgrades_deb    

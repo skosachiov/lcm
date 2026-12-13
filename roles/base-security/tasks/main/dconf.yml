@@ -44,6 +44,7 @@
   notify: Update dconf database
   tags:
     - bl
+    - reportable
     - ws
     - dconf_screensaver_apply
 
@@ -90,5 +91,6 @@
   notify: Update dconf database
   tags:
     - bl
+    - reportable
     - ws
     - dconf_remote_desktop_apply

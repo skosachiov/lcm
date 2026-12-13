@@ -35,6 +35,7 @@
         - systemd_timesyncd_enabled
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob
@@ -72,6 +73,7 @@
     - var_internal_ansible_ip | default(false) | bool
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob

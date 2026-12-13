@@ -5,6 +5,7 @@
     # password_lock: yes
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - lock_root_account

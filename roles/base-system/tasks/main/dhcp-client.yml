@@ -74,6 +74,7 @@
           }}
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - check_dhcp          

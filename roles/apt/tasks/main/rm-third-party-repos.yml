@@ -31,5 +31,6 @@
         - rm_third_party_repo
   tags:
     - bl
+    - reportable
     - ws
     - rm_third_party_repo

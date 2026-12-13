@@ -20,6 +20,7 @@
         success_msg: "TPM2 key reference found: {{ nm_tpm2_grep.stdout_lines }}"
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - check_nm_8021x_tpm2

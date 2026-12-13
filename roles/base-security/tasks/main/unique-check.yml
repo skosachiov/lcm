@@ -114,6 +114,7 @@
         - only_root_has_uid_0
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob

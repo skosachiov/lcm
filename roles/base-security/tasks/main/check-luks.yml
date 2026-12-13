@@ -33,6 +33,7 @@
   when: var_profile in ["admin", "superadmin"]
   tags:
     - bl
+    - reportable
     - ws
     - check_luks_ratio
 
@@ -123,6 +124,7 @@
   when: var_profile in ["admin", "superadmin"]
   tags:
     - bl
+    - reportable
     - ws
     - check_luks_cipher    
 
@@ -162,5 +164,6 @@
   when: var_profile in ["admin", "superadmin"]
   tags:
     - bl
+    - reportable
     - ws
     - check_luks_keyslots

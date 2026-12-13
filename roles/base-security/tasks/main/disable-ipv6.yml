@@ -18,6 +18,7 @@
     ignoreerrors: true
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - mob

@@ -13,6 +13,7 @@
       - ansible-core
     state: present
   tags:
+    - reportable
     - ws
     - ansible_package_is_present
 

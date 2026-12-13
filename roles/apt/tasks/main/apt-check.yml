@@ -49,6 +49,7 @@
         success_msg: >-
           APT signature verification is active on {{ inventory_hostname }}.
   tags:
+    - reportable
     - ws
     - bl
     - sec

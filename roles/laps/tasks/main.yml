@@ -78,6 +78,7 @@
   when: var_profile in ["admin", "superadmin"]
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - local_admin_password_solution

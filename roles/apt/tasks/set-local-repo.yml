@@ -7,6 +7,7 @@
   notify: Apt update cache
   when: var_internal_ansible_ip
   tags:
+    - reportable
     - ws
     - sec
     - mob

@@ -167,6 +167,7 @@
         label: "{{ item.item }}"
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - check_domain_auth

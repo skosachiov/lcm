@@ -140,6 +140,7 @@
         - '{{ sudoers.files }}'
   tags:
     - bl
+    - reportable
     - ws
     - sec
     - sudo_remove_nopasswd
