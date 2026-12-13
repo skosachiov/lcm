@@ -35,6 +35,10 @@
 - name: Daily unattended upgrades @daily_unattended_upgrades_deb
   ignore_errors: "{{ansible_check_mode}}"
   block:
+    - name: Ensure unattended-upgrades package is installed @daily_unattended_upgrades_deb
+      ansible.builtin.apt:
+        name: unattended-upgrades
+        state: present
     - name: Gather the package facts @daily_unattended_upgrades_deb
       package_facts:
         manager: auto
