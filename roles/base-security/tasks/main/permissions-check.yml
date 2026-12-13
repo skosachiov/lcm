@@ -604,7 +604,6 @@
       changed_when: >-
         ((home_suid.stdout_lines | default([])) | length > 0)
         or ('nosuid' not in (home_mnt_opts.stdout | default('')))
-  when: var_profile in ["admin", "superadmin"]
   tags:
     - bl
     - reportable
@@ -627,7 +626,6 @@
       ansible.builtin.debug:
         msg: "Files without valid owner or group ({{ (orphaned_files.stdout_lines | default([])) | length }}): {{ orphaned_files.stdout_lines | default([]) }}"
       changed_when: (orphaned_files.stdout_lines | default([])) | length > 0
-  when: var_profile in ["admin", "superadmin"]
   tags:
     - bl
     - reportable
