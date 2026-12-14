@@ -16,6 +16,7 @@
   command: dconf update    
 
 - name: Reload systemd-logind
+  failed_when: false
   service:
     name: systemd-logind
     state: reloaded
