@@ -123,6 +123,7 @@
     - logstash_remote_loghost
 
 - name: Comment out user.* in main config @rsyslog_access_remote_loghost
+  ignore_errors: "{{ ansible_check_mode }}"
   ansible.builtin.replace:
     path: /etc/rsyslog.conf
     regexp: ^user\.\*
@@ -137,6 +138,7 @@
     - rsyslog_access_remote_loghost
 
 - name: Uncomment cron.* in main config @rsyslog_access_remote_loghost
+  ignore_errors: "{{ ansible_check_mode }}"
   ansible.builtin.replace:
     path: /etc/rsyslog.conf
     regexp: ^#cron\.\*
@@ -151,6 +153,7 @@
     - rsyslog_access_remote_loghost
 
 - name: Adjust default priority line in main config @rsyslog_access_remote_loghost
+  ignore_errors: "{{ ansible_check_mode }}"
   ansible.builtin.replace:
     path: /etc/rsyslog.conf
     regexp: ^\*\.=info;\*\.=notice;\*\.=warn;
@@ -165,6 +168,7 @@
     - rsyslog_access_remote_loghost
 
 - name: Verify forwarding rules carry LOCAL0 @rsyslog_local0_forwarding
+  ignore_errors: "{{ ansible_check_mode }}"
   block:
     - name: Collect forwarding rules without ;local0 @rsyslog_local0_forwarding
       ansible.builtin.shell: grep -rE '^\s*[^#].*@' /etc/rsyslog.d/*.conf | grep -v ';local0' || true
