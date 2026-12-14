@@ -541,6 +541,7 @@
     - set_rc_d_permissions
 
 - name: Check world-writable folders sticky bit @check_ww_sticky
+  ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Find world-writable folders without sticky bit @check_ww_sticky
       tags: check_ww_sticky
@@ -575,6 +576,7 @@
     - check_ww_sticky    
 
 - name: Check no SUID/SGID files in home folders @check_home_suid
+  ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Find SUID/SGID files in home folders @check_home_suid
       tags: check_home_suid
@@ -612,6 +614,7 @@
     - check_home_suid    
 
 - name: Check all file objects have valid owner and group @check_file_ownership
+  ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Find files without valid owner or group @check_file_ownership
       tags: check_file_ownership
