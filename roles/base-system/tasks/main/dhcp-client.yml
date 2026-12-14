@@ -46,6 +46,7 @@
     - dhclient_send_hardware_id
 
 - name: Verify any interface got IPv4 via DHCP @check_dhcp
+  ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Read all interfaces as JSON
       ansible.builtin.command: ip -j addr show
