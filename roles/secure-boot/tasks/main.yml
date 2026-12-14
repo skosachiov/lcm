@@ -76,7 +76,7 @@
     fail_msg: >-
       Secure Boot is NOT enabled on {{ inventory_hostname }}.
       mokutil: {{ mokutil_output.stdout | default('N/A') }}
-    success_msg: "Secure Boot is enabled on {{ inventory_hostname }}."    
+    success_msg: "Secure Boot is enabled on {{ inventory_hostname }}."
   tags:
     - bl
     - ws

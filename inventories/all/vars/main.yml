@@ -60,7 +60,7 @@ var_firewall_frontend: firewalld
 
 var_domain_admin_groups: ["gend_admins"]
 var_local_admin_group: ""
-var_domain_admin_users: [] 
+var_domain_admin_users: []
 var_local_admin_users: []
 # var_domain_users_group_access: LOCAL
 var_domain_users_group_access: ALL
