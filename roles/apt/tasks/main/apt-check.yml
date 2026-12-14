@@ -48,6 +48,7 @@
           apt-get update stderr: {{ reg_apt_update.stderr | default('') | trim }}
         success_msg: >-
           APT signature verification is active on {{ inventory_hostname }}.
+  when: ansible_pkg_mgr == "apt"
   tags:
     - reportable
     - ws
