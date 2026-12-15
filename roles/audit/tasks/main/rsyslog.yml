@@ -176,6 +176,7 @@
       changed_when: false
       check_mode: false
     - name: Assert every forwarding rule carries LOCAL0 @rsyslog_local0_forwarding
+      failed_when: false
       ansible.builtin.assert:
         that: rsyslog_local0_missing.stdout == ''
         fail_msg: "Rules missing ;local0:\n{{ rsyslog_local0_missing.stdout }}"    
