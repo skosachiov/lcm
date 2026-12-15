@@ -26,20 +26,21 @@
         name: getty@.service
         masked: true
         daemon_reload: true
-    - name: Inspect active getty@tty instances @virtual_terminals_disabled
+    - name: Inspect active getty instances @virtual_terminals_disabled
       shell:
         cmd: |
           systemctl list-units --type=service --state=active --no-legend 'getty@tty*.service' \
-            | awk '{print $1}'
+            | awk '$1 ~ /^getty@tty.*\.service$/ {print $1}'
       register: active_gettys
       changed_when: false
       check_mode: false
-    - name: Stop active getty@tty instances @virtual_terminals_disabled
-      ignore_errors: "{{ansible_check_mode}}"
+    - name: Stop active getty instances @virtual_terminals_disabled
+      ignore_errors: "{{ ansible_check_mode }}"
       systemd_service:
         name: "{{ item }}"
         state: stopped
       loop: "{{ active_gettys.stdout_lines }}"
+      when: item is match('^getty@tty.*\\.service$')
     - name: Inspect vtconsole bindings @virtual_terminals_disabled
       shell:
         cmd: |
