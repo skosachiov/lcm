@@ -128,7 +128,7 @@
 
 - name: Check domain auth status @check_domain_auth
   block:
-    - name: Discover joined SSSD domains
+    - name: Discover joined SSSD domains @check_domain_auth
       command:
         cmd: sssctl domain-list
       register: sssd_domain_list
