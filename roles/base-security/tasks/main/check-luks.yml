@@ -30,7 +30,6 @@
         (sizedisk.stdout_lines[0] | int) > 0
         and
         ((sizecrypt.stdout_lines[0] | int) / (sizedisk.stdout_lines[0] | int)) < 0.90
-  when: var_profile in ["admin", "superadmin"]
   tags:
     - bl
     - reportable
@@ -87,7 +86,6 @@
         mode: go-rwx
       when:
         - result.results[0].stat.checksum != result.results[1].stat.checksum
-  when: var_profile in ["admin", "superadmin"]
   tags:
     - ws
     - check_luks_pw_date
@@ -121,7 +119,6 @@
       debug:
         msg: "LUKS cipher is {{ (luks_cipher.stdout | trim) or 'UNKNOWN' }}, expected aes-xts-plain64"
       changed_when: (luks_cipher.stdout | trim) != 'aes-xts-plain64'
-  when: var_profile in ["admin", "superadmin"]
   tags:
     - bl
     - reportable
@@ -161,7 +158,6 @@
       changed_when: >-
         (luks_keyslots.stdout | trim) == 'UNKNOWN'
         or (luks_keyslots.stdout | trim | int) > 3
-  when: var_profile in ["admin", "superadmin"]
   tags:
     - bl
     - reportable
