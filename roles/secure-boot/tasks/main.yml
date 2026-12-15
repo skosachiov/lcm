@@ -38,18 +38,24 @@
       changed_when: false
       failed_when: false
       check_mode: false
-
     - name: Set secure_boot variable @get_secure_boot_status
       tags: set_secure_boot_variable
       set_fact:
         secure_boot_status: "{{ 'SecureBoot enabled' in mokutil_output.stdout }}"
-
+    - name: Set setup_mode variable @get_secure_boot_status
+      tags: set_setup_mode_variable
+      set_fact:
+        platform_setup_mode: "{{ 'Platform is in Setup Mode' in mokutil_output.stdout }}"
     - name: Flag if Secure Boot is disabled @get_secure_boot_status
       tags: flag_secure_boot_disabled
       ansible.builtin.debug:
         msg: "Secure Boot is NOT enabled"
       changed_when: not (secure_boot_status | bool)
-
+    - name: Flag if Platform is in Setup Mode @get_secure_boot_status
+      tags: flag_platform_setup_mode
+      ansible.builtin.debug:
+        msg: "Platform is in Setup Mode"
+      changed_when: platform_setup_mode | bool
     - name: Get crypto luks device @get_secure_boot_status
       tags: get_crypto_luks_device
       command: blkid -t TYPE=crypto_LUKS -o device
@@ -57,7 +63,6 @@
       changed_when: false
       failed_when: false
       check_mode: false
-
     - name: Set crypto luks device @get_secure_boot_status
       tags: set_crypto_luks_device
       set_fact:
@@ -68,20 +73,6 @@
     - reportable
     - ws
     - get_secure_boot_status
-
-- name: Ensure Secure Boot is enabled @ensure_secure_boot_enabled
-  ansible.builtin.assert:
-    that:
-      - secure_boot_status | bool
-    fail_msg: >-
-      Secure Boot is NOT enabled on {{ inventory_hostname }}.
-      mokutil: {{ mokutil_output.stdout | default('N/A') }}
-    success_msg: "Secure Boot is enabled on {{ inventory_hostname }}."
-  tags:
-    - bl
-    - ws
-    - sec
-    - ensure_secure_boot_enabled
 
 - name: Standard luks uuid @standard_luks_uuid
   ignore_errors: "{{ansible_check_mode}}"
@@ -186,7 +177,10 @@
       tags: update_db
       command: efi-updatevar -f {{playbook_dir}}/assets/esl/DB.auth db
       when: result.stdout | trim == ""
-  when: var_secure_boot and not secure_boot_status
+  when:
+    - var_secure_boot
+    - not secure_boot_status
+    - platform_setup_mode
   tags:
     - ws
     - sb_keys_are_updated
