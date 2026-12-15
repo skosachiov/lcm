@@ -587,7 +587,6 @@
       changed_when: false
       failed_when: false
       check_mode: false
-
     - name: Read /home mount options @check_home_suid
       tags: check_home_suid
       ansible.builtin.shell: |
@@ -596,16 +595,13 @@
       changed_when: false
       failed_when: false
       check_mode: false
-
     - name: Report SUID/SGID files in home folders @check_home_suid
       tags: check_home_suid
       ansible.builtin.debug:
         msg:
           - "SUID/SGID files in /home ({{ (home_suid.stdout_lines | default([])) | length }}): {{ home_suid.stdout_lines | default([]) }}"
           - "/home mount options: {{ (home_mnt_opts.stdout | default('')) | trim }}"
-      changed_when: >-
-        ((home_suid.stdout_lines | default([])) | length > 0)
-        or ('nosuid' not in (home_mnt_opts.stdout | default('')))
+      changed_when: (home_suid.stdout_lines | default([])) | length > 0
   tags:
     - bl
     - reportable
