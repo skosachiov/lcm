@@ -48,7 +48,7 @@
 - name: Verify any interface got IPv4 via DHCP @check_dhcp
   ignore_errors: "{{ansible_check_mode}}"
   block:
-    - name: Read all interfaces as JSON
+    - name: Read all interfaces as JSON @check_dhcp
       ansible.builtin.command: ip -j addr show
       register: reg_ip_addr
       changed_when: false

@@ -48,7 +48,7 @@
       # - 90-cloud-init-users      # uncomment on cloud images
       # - vagrant                  # uncomment on Vagrant boxes
   block:
-    - name: Find all existing files in /etc/sudoers.d
+    - name: Find all existing files in /etc/sudoers.d @check_sudoers_d
       ansible.builtin.find:
         paths: /etc/sudoers.d
         file_type: file
