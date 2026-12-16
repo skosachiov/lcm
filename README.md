@@ -512,8 +512,8 @@ First, check the functionality in the QEMU virtual machine. Before installation:
 
 * Fork the repo, set root and user password hash in `assets/preseed.cfg`.
 * BIOS must be set to secure Custom mode (operating system can add certificates to the BIOS to verify system components). Note that due to updated TianoCore (OVMF) firmware behavior, you must reset the Secure Boot keys to enter Setup Mode—Secure Boot will initially appear disabled until the Linux OS enrolls the certificates and enables it automatically during deployment.
-* TPM virtual device must be connected.
-* If you are experimenting with the role in a QEMU/KVM/`virt-manager` environment, automatic boot order changes may block automatic disk decryption after the first reboot. As a workaround, pause the installation, lock in the boot order, and after the first reboot, manually switch to booting from the virtual disk.
+* TPM real or virtual device must be connected.
+* If you are experimenting with the role in a QEMU/KVM/virt-manager environment, configure the VM boot order explicitly: first — the virtual disk, second — the CD-ROM with the Debian netinst ISO, and enable the boot menu. If the disk is empty, the firmware will automatically fall back to booting from the CD-ROM on the first boot; once the system is installed, all subsequent reboots will boot from the disk, so firmware boot-order reshuffling will not block automatic disk decryption. As a fallback workaround, you can pause the installation, lock in the boot order, and after the first reboot manually switch to booting from the virtual disk.
 * Please note that the initial simple password is removed during the preseed stage, though this behavior can be changed.
 
 Add to the installer kernel launch options:
