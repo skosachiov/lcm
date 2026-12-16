@@ -18,7 +18,6 @@ var_required_services:
 
 var_sudoers_groups_whitelist:
   - "sudo:x:27:ansible"
-  - "sudo:x:27:user,ansible" # remove user
   - "admins:x:1001:ansible"
 
 var_sudoers_d_sha256_whitelist:
