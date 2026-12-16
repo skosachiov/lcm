@@ -61,14 +61,22 @@
     - always
     - list_sshd_override_files
 
+# ---------------------------------------------------------------------------
+# Ciphers
+# ---------------------------------------------------------------------------
 - name: SSHD Only Approved Ciphers @sshd_only_approved_ciphers
   ignore_errors: "{{ ansible_check_mode }}"
   vars:
     target_val: "aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com,chacha20-poly1305@openssh.com"
-  when: >
-    (sshd_cfg.ciphers | default('') | lower)
-    != (target_val | lower)
+    option_needs_change: >-
+      {{ (sshd_cfg.ciphers | default('') | lower) != (target_val | lower) }}
   block:
+    - name: Report Ciphers compliance status @sshd_only_approved_ciphers
+      debug:
+        msg: "Ciphers {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_only_approved_ciphers
+
     - name: Remove conflicting Ciphers from sshd_config and other .d files @sshd_only_approved_ciphers
       tags: sshd_only_approved_ciphers
       lineinfile:
@@ -76,6 +84,8 @@
         regexp: (?i)^\s*Ciphers\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set Ciphers in 00-hardening.conf @sshd_only_approved_ciphers
       tags: sshd_only_approved_ciphers
       lineinfile:
@@ -85,6 +95,7 @@
         regexp: (?i)^\s*Ciphers\b
         line: "Ciphers {{ target_val }}"
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -94,14 +105,22 @@
     - mob
     - sshd_only_approved_ciphers
 
+# ---------------------------------------------------------------------------
+# MACs
+# ---------------------------------------------------------------------------
 - name: SSHD Only Approved Macs @sshd_only_approved_macs
   ignore_errors: "{{ ansible_check_mode }}"
   vars:
     target_val: "hmac-sha2-256,hmac-sha2-512,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com"
-  when: >
-    (sshd_cfg.macs | default('') | lower)
-    != (target_val | lower)
+    option_needs_change: >-
+      {{ (sshd_cfg.macs | default('') | lower) != (target_val | lower) }}
   block:
+    - name: Report MACs compliance status @sshd_only_approved_macs
+      debug:
+        msg: "MACs {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_only_approved_macs
+
     - name: Remove conflicting MACs from sshd_config and other .d files @sshd_only_approved_macs
       tags: sshd_only_approved_macs
       lineinfile:
@@ -109,6 +128,8 @@
         regexp: (?i)^\s*MACs\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set MACs in 00-hardening.conf @sshd_only_approved_macs
       tags: sshd_only_approved_macs
       lineinfile:
@@ -118,6 +139,7 @@
         regexp: (?i)^\s*MACs\b
         line: "MACs {{ target_val }}"
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -127,11 +149,21 @@
     - mac
     - sshd_only_approved_macs
 
+# ---------------------------------------------------------------------------
+# HostbasedAuthentication
+# ---------------------------------------------------------------------------
 - name: SSHD disable Host-Based Authentication @sshd_disable_hostbased_auth
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.hostbasedauthentication | default('') | lower) != 'no'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.hostbasedauthentication | default('') | lower) != 'no' }}
   block:
+    - name: Report HostbasedAuthentication compliance status @sshd_disable_hostbased_auth
+      debug:
+        msg: "HostbasedAuthentication {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_disable_hostbased_auth
+
     - name: Remove conflicting HostbasedAuthentication @sshd_disable_hostbased_auth
       tags: sshd_disable_hostbased_auth
       lineinfile:
@@ -139,6 +171,8 @@
         regexp: (?i)^\s*HostbasedAuthentication\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set HostbasedAuthentication no in 00-hardening.conf @sshd_disable_hostbased_auth
       tags: sshd_disable_hostbased_auth
       lineinfile:
@@ -148,6 +182,7 @@
         regexp: (?i)^\s*HostbasedAuthentication\b
         line: HostbasedAuthentication no
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -156,11 +191,21 @@
     - sec
     - sshd_disable_hostbased_auth
 
+# ---------------------------------------------------------------------------
+# IgnoreRhosts
+# ---------------------------------------------------------------------------
 - name: SSHD IgnoreRhosts @sshd_ignorerhosts
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.ignorerhosts | default('') | lower) != 'yes'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.ignorerhosts | default('') | lower) != 'yes' }}
   block:
+    - name: Report IgnoreRhosts compliance status @sshd_ignorerhosts
+      debug:
+        msg: "IgnoreRhosts {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_ignorerhosts
+
     - name: Remove conflicting IgnoreRhosts @sshd_ignorerhosts
       tags: sshd_ignorerhosts
       lineinfile:
@@ -168,6 +213,8 @@
         regexp: (?i)^\s*IgnoreRhosts\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set IgnoreRhosts yes in 00-hardening.conf @sshd_ignorerhosts
       tags: sshd_ignorerhosts
       lineinfile:
@@ -177,6 +224,7 @@
         regexp: (?i)^\s*IgnoreRhosts\b
         line: IgnoreRhosts yes
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -185,11 +233,21 @@
     - sec
     - sshd_ignorerhosts
 
+# ---------------------------------------------------------------------------
+# LogLevel
+# ---------------------------------------------------------------------------
 - name: SSHD LogLevel info @sshd_loglevel_info
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.loglevel | default('') | lower) != 'info'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.loglevel | default('') | lower) != 'info' }}
   block:
+    - name: Report LogLevel compliance status @sshd_loglevel_info
+      debug:
+        msg: "LogLevel {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_loglevel_info
+
     - name: Remove conflicting LogLevel @sshd_loglevel_info
       tags: sshd_loglevel_info
       lineinfile:
@@ -197,6 +255,8 @@
         regexp: (?i)^\s*LogLevel\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set LogLevel INFO in 00-hardening.conf @sshd_loglevel_info
       tags: sshd_loglevel_info
       lineinfile:
@@ -206,6 +266,7 @@
         regexp: (?i)^\s*LogLevel\b
         line: LogLevel INFO
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - ws
@@ -214,11 +275,21 @@
     - sec
     - sshd_loglevel_info
 
+# ---------------------------------------------------------------------------
+# LoginGraceTime
+# ---------------------------------------------------------------------------
 - name: SSHD LoginGraceTime @sshd_logingracetime
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.logingracetime | default('') | lower) != '60'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.logingracetime | default('') | lower) != '60' }}
   block:
+    - name: Report LoginGraceTime compliance status @sshd_logingracetime
+      debug:
+        msg: "LoginGraceTime {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_logingracetime
+
     - name: Remove conflicting LoginGraceTime @sshd_logingracetime
       tags: sshd_logingracetime
       lineinfile:
@@ -226,6 +297,8 @@
         regexp: (?i)^\s*LoginGraceTime\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set LoginGraceTime 1m in 00-hardening.conf @sshd_logingracetime
       tags: sshd_logingracetime
       lineinfile:
@@ -235,6 +308,7 @@
         regexp: (?i)^\s*LoginGraceTime\b
         line: LoginGraceTime 1m
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -243,11 +317,21 @@
     - sec
     - sshd_logingracetime
 
+# ---------------------------------------------------------------------------
+# PermitEmptyPasswords
+# ---------------------------------------------------------------------------
 - name: SSHD disable PermitEmptyPasswords @sshd_disable_emptypasswords
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.permitemptypasswords | default('') | lower) != 'no'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.permitemptypasswords | default('') | lower) != 'no' }}
   block:
+    - name: Report PermitEmptyPasswords compliance status @sshd_disable_emptypasswords
+      debug:
+        msg: "PermitEmptyPasswords {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_disable_emptypasswords
+
     - name: Remove conflicting PermitEmptyPasswords @sshd_disable_emptypasswords
       tags: sshd_disable_emptypasswords
       lineinfile:
@@ -255,6 +339,8 @@
         regexp: (?i)^\s*PermitEmptyPasswords\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set PermitEmptyPasswords no in 00-hardening.conf @sshd_disable_emptypasswords
       tags: sshd_disable_emptypasswords
       lineinfile:
@@ -264,6 +350,7 @@
         regexp: (?i)^\s*PermitEmptyPasswords\b
         line: PermitEmptyPasswords no
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -272,11 +359,21 @@
     - sec
     - sshd_disable_emptypasswords
 
+# ---------------------------------------------------------------------------
+# MaxAuthTries
+# ---------------------------------------------------------------------------
 - name: SSHD set max auth tries @sshd_set_maxauthtries
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.maxauthtries | default('') | lower) != '4'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.maxauthtries | default('') | lower) != '4' }}
   block:
+    - name: Report MaxAuthTries compliance status @sshd_set_maxauthtries
+      debug:
+        msg: "MaxAuthTries {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_set_maxauthtries
+
     - name: Remove conflicting MaxAuthTries @sshd_set_maxauthtries
       tags: sshd_set_maxauthtries
       lineinfile:
@@ -284,6 +381,8 @@
         regexp: (?i)^\s*MaxAuthTries\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set MaxAuthTries 4 in 00-hardening.conf @sshd_set_maxauthtries
       tags: sshd_set_maxauthtries
       lineinfile:
@@ -293,6 +392,7 @@
         regexp: (?i)^\s*MaxAuthTries\b
         line: MaxAuthTries 4
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -301,11 +401,21 @@
     - sec
     - sshd_set_maxauthtries
 
+# ---------------------------------------------------------------------------
+# PermitRootLogin
+# ---------------------------------------------------------------------------
 - name: SSHD disable PermitRootLogin @sshd_disable_root_login
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.permitrootlogin | default('') | lower) != 'no'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.permitrootlogin | default('') | lower) != 'no' }}
   block:
+    - name: Report PermitRootLogin compliance status @sshd_disable_root_login
+      debug:
+        msg: "PermitRootLogin {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_disable_root_login
+
     - name: Remove conflicting PermitRootLogin across all files @sshd_disable_root_login
       tags: sshd_disable_root_login
       lineinfile:
@@ -313,6 +423,8 @@
         regexp: (?i)^\s*PermitRootLogin\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set PermitRootLogin no in 00-hardening.conf @sshd_disable_root_login
       tags: sshd_disable_root_login
       lineinfile:
@@ -322,6 +434,7 @@
         regexp: (?i)^\s*PermitRootLogin\b
         line: PermitRootLogin no
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -330,11 +443,21 @@
     - sec
     - sshd_disable_root_login
 
+# ---------------------------------------------------------------------------
+# PermitUserEnvironment
+# ---------------------------------------------------------------------------
 - name: SSHD disable PermitUserEnvironment @sshd_disable_userenvironment
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.permituserenvironment | default('') | lower) != 'no'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.permituserenvironment | default('') | lower) != 'no' }}
   block:
+    - name: Report PermitUserEnvironment compliance status @sshd_disable_userenvironment
+      debug:
+        msg: "PermitUserEnvironment {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_disable_userenvironment
+
     - name: Remove conflicting PermitUserEnvironment @sshd_disable_userenvironment
       tags: sshd_disable_userenvironment
       lineinfile:
@@ -342,6 +465,8 @@
         regexp: (?i)^\s*PermitUserEnvironment\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set PermitUserEnvironment no in 00-hardening.conf @sshd_disable_userenvironment
       tags: sshd_disable_userenvironment
       lineinfile:
@@ -351,6 +476,7 @@
         regexp: (?i)^\s*PermitUserEnvironment\b
         line: PermitUserEnvironment no
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -359,11 +485,21 @@
     - sec
     - sshd_disable_userenvironment
 
+# ---------------------------------------------------------------------------
+# Protocol
+# ---------------------------------------------------------------------------
 - name: SSHD Protocol 2 only @sshd_protocol_2
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.protocol | default('') | lower) != '2'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.protocol | default('') | lower) != '2' }}
   block:
+    - name: Report Protocol compliance status @sshd_protocol_2
+      debug:
+        msg: "Protocol {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_protocol_2
+
     - name: Remove conflicting Protocol @sshd_protocol_2
       tags: sshd_protocol_2
       lineinfile:
@@ -371,6 +507,8 @@
         regexp: (?i)^\s*Protocol\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set Protocol 2 in 00-hardening.conf @sshd_protocol_2
       tags: sshd_protocol_2
       lineinfile:
@@ -380,17 +518,28 @@
         regexp: (?i)^\s*Protocol\b
         line: Protocol 2
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - ws
     - sec
     - sshd_protocol_2
 
+# ---------------------------------------------------------------------------
+# X11Forwarding
+# ---------------------------------------------------------------------------
 - name: SSHD disable X11Forwarding @sshd_disable_x11forwarding
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.x11forwarding | default('') | lower) != 'no'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.x11forwarding | default('') | lower) != 'no' }}
   block:
+    - name: Report X11Forwarding compliance status @sshd_disable_x11forwarding
+      debug:
+        msg: "X11Forwarding {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_disable_x11forwarding
+
     - name: Remove conflicting X11Forwarding @sshd_disable_x11forwarding
       tags: sshd_disable_x11forwarding
       lineinfile:
@@ -398,6 +547,8 @@
         regexp: (?i)^\s*X11Forwarding\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set X11Forwarding no in 00-hardening.conf @sshd_disable_x11forwarding
       tags: sshd_disable_x11forwarding
       lineinfile:
@@ -407,6 +558,7 @@
         regexp: (?i)^\s*X11Forwarding\b
         line: X11Forwarding no
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -415,11 +567,21 @@
     - sec
     - sshd_disable_x11forwarding
 
+# ---------------------------------------------------------------------------
+# ClientAliveInterval
+# ---------------------------------------------------------------------------
 - name: Set SSH Idle Timeout Interval @sshd_set_aliveinterval
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.clientaliveinterval | default('') | lower) != '300'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.clientaliveinterval | default('') | lower) != '300' }}
   block:
+    - name: Report ClientAliveInterval compliance status @sshd_set_aliveinterval
+      debug:
+        msg: "ClientAliveInterval {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_set_aliveinterval
+
     - name: Remove conflicting ClientAliveInterval @sshd_set_aliveinterval
       tags: sshd_set_aliveinterval
       lineinfile:
@@ -427,6 +589,8 @@
         regexp: (?i)^\s*ClientAliveInterval\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set ClientAliveInterval in 00-hardening.conf @sshd_set_aliveinterval
       tags: sshd_set_aliveinterval
       lineinfile:
@@ -436,6 +600,7 @@
         regexp: (?i)^\s*ClientAliveInterval\b
         line: ClientAliveInterval 300
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -444,11 +609,21 @@
     - sec
     - sshd_set_aliveinterval
 
+# ---------------------------------------------------------------------------
+# ClientAliveCountMax
+# ---------------------------------------------------------------------------
 - name: Set SSH Client Alive Count Max @sshd_set_alivecountmax
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.clientalivecountmax | default('') | lower) != '3'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.clientalivecountmax | default('') | lower) != '3' }}
   block:
+    - name: Report ClientAliveCountMax compliance status @sshd_set_alivecountmax
+      debug:
+        msg: "ClientAliveCountMax {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_set_alivecountmax
+
     - name: Remove conflicting ClientAliveCountMax @sshd_set_alivecountmax
       tags: sshd_set_alivecountmax
       lineinfile:
@@ -456,6 +631,8 @@
         regexp: (?i)^\s*ClientAliveCountMax\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set ClientAliveCountMax 3 in 00-hardening.conf @sshd_set_alivecountmax
       tags: sshd_set_alivecountmax
       lineinfile:
@@ -465,6 +642,7 @@
         regexp: (?i)^\s*ClientAliveCountMax\b
         line: ClientAliveCountMax 3
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -473,11 +651,21 @@
     - sec
     - sshd_set_alivecountmax
 
+# ---------------------------------------------------------------------------
+# MaxSessions
+# ---------------------------------------------------------------------------
 - name: Set SSH MaxSessions limit @sshd_set_max_sessions
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.maxsessions | default('') | lower) != '3'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.maxsessions | default('') | lower) != '3' }}
   block:
+    - name: Report MaxSessions compliance status @sshd_set_max_sessions
+      debug:
+        msg: "MaxSessions {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_set_max_sessions
+
     - name: Remove conflicting MaxSessions @sshd_set_max_sessions
       tags: sshd_set_max_sessions
       lineinfile:
@@ -485,6 +673,8 @@
         regexp: (?i)^\s*MaxSessions\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set MaxSessions 3 in 00-hardening.conf @sshd_set_max_sessions
       tags: sshd_set_max_sessions
       lineinfile:
@@ -494,20 +684,29 @@
         regexp: (?i)^\s*MaxSessions\b
         line: MaxSessions 3
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - ws
     - sec
     - sshd_set_max_sessions
 
+# ---------------------------------------------------------------------------
+# AllowGroups (order-insensitive comparison)
+# ---------------------------------------------------------------------------
 - name: SSHD set AllowGroups @sshd_set_allowgroups
   ignore_errors: "{{ ansible_check_mode }}"
   vars:
     allowgroups_target: "{{ (var_ansible_username ~ ' ' ~ (var_domain_admin_groups | join(' ') | lower) ~ ' ' ~ var_local_admin_group) if var_profile not in ['admin', 'superadmin'] else (var_ansible_username ~ ' ' ~ var_local_admin_group) }}"
-  when: >
-    ((sshd_cfg.allowgroups | default('')) | lower).split() | sort
-    != ((allowgroups_target) | lower).split() | sort
+    option_needs_change: >-
+      {{ ((sshd_cfg.allowgroups | default('')) | lower).split() | sort != ((allowgroups_target) | lower).split() | sort }}
   block:
+    - name: Report AllowGroups compliance status @sshd_set_allowgroups
+      debug:
+        msg: "AllowGroups {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_set_allowgroups
+
     - name: Remove conflicting AllowGroups @sshd_set_allowgroups
       tags: sshd_set_allowgroups
       lineinfile:
@@ -515,6 +714,8 @@
         regexp: (?i)^\s*AllowGroups\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set AllowGroups in 00-hardening.conf @sshd_set_allowgroups
       tags: sshd_set_allowgroups
       lineinfile:
@@ -524,6 +725,7 @@
         regexp: (?i)^\s*AllowGroups\b
         line: "AllowGroups {{ allowgroups_target }}"
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - ws
@@ -532,14 +734,22 @@
     - sec
     - sshd_set_allowgroups
 
+# ---------------------------------------------------------------------------
+# AllowUsers (order-insensitive comparison)
+# ---------------------------------------------------------------------------
 - name: SSHD set AllowUsers @sshd_set_allowusers
   ignore_errors: "{{ ansible_check_mode }}"
   vars:
     allowusers_target: "{{ (var_ansible_username ~ ' ' ~ (var_domain_admin_users | join(' ') | lower) ~ ' ' ~ (var_local_admin_users | join(' ') | lower)) if var_profile not in ['admin', 'superadmin'] else (var_ansible_username ~ ' ' ~ (var_local_admin_users | join(' ') | lower)) }}"
-  when: >
-    ((sshd_cfg.allowusers | default('')) | lower).split() | sort
-    != ((allowusers_target) | lower).split() | sort
+    option_needs_change: >-
+      {{ ((sshd_cfg.allowusers | default('')) | lower).split() | sort != ((allowusers_target) | lower).split() | sort }}
   block:
+    - name: Report AllowUsers compliance status @sshd_set_allowusers
+      debug:
+        msg: "AllowUsers {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_set_allowusers
+
     - name: Remove conflicting AllowUsers @sshd_set_allowusers
       tags: sshd_set_allowusers
       lineinfile:
@@ -547,6 +757,8 @@
         regexp: (?i)^\s*AllowUsers\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set AllowUsers in 00-hardening.conf @sshd_set_allowusers
       tags: sshd_set_allowusers
       lineinfile:
@@ -556,6 +768,7 @@
         regexp: (?i)^\s*AllowUsers\b
         line: "AllowUsers {{ allowusers_target }}"
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - ws
@@ -564,6 +777,9 @@
     - sec
     - sshd_set_allowusers
 
+# ---------------------------------------------------------------------------
+# AllowUsers IP check (unchanged — it's a validation task, not a config task)
+# ---------------------------------------------------------------------------
 - name: Check SSHD AllowUsers entries contain ip @sshd_check_allowusers_ip
   ignore_errors: true
   block:
@@ -594,11 +810,21 @@
     - sec
     - sshd_check_allowusers_ip
 
+# ---------------------------------------------------------------------------
+# MaxStartups
+# ---------------------------------------------------------------------------
 - name: SSHD MaxStartups @sshd_maxstartups
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.maxstartups | default('') | lower) != '10:30:60'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.maxstartups | default('') | lower) != '10:30:60' }}
   block:
+    - name: Report MaxStartups compliance status @sshd_maxstartups
+      debug:
+        msg: "MaxStartups {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_maxstartups
+
     - name: Remove conflicting MaxStartups @sshd_maxstartups
       tags: sshd_maxstartups
       lineinfile:
@@ -606,6 +832,8 @@
         regexp: (?i)^\s*MaxStartups\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set MaxStartups in 00-hardening.conf @sshd_maxstartups
       tags: sshd_maxstartups
       lineinfile:
@@ -615,6 +843,7 @@
         regexp: (?i)^\s*MaxStartups\b
         line: MaxStartups 10:30:60
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - ws
@@ -633,11 +862,21 @@
     - ws
     - openssh_server_is_started
 
+# ---------------------------------------------------------------------------
+# AllowTcpForwarding
+# ---------------------------------------------------------------------------
 - name: SSHD disable AllowTcpForwarding @sshd_disable_tcp_forwarding
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.allowtcpforwarding | default('') | lower) != 'no'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.allowtcpforwarding | default('') | lower) != 'no' }}
   block:
+    - name: Report AllowTcpForwarding compliance status @sshd_disable_tcp_forwarding
+      debug:
+        msg: "AllowTcpForwarding {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_disable_tcp_forwarding
+
     - name: Remove conflicting AllowTcpForwarding @sshd_disable_tcp_forwarding
       tags: sshd_disable_tcp_forwarding
       lineinfile:
@@ -645,6 +884,8 @@
         regexp: (?i)^\s*AllowTcpForwarding\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set AllowTcpForwarding no in 00-hardening.conf @sshd_disable_tcp_forwarding
       tags: sshd_disable_tcp_forwarding
       lineinfile:
@@ -654,6 +895,7 @@
         regexp: (?i)^\s*AllowTcpForwarding\b
         line: AllowTcpForwarding no
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -662,11 +904,21 @@
     - sec
     - sshd_disable_tcp_forwarding
 
+# ---------------------------------------------------------------------------
+# PermitTunnel
+# ---------------------------------------------------------------------------
 - name: SSHD disable PermitTunnel @sshd_disable_permit_tunnel
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.permittunnel | default('') | lower) != 'no'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.permittunnel | default('') | lower) != 'no' }}
   block:
+    - name: Report PermitTunnel compliance status @sshd_disable_permit_tunnel
+      debug:
+        msg: "PermitTunnel {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_disable_permit_tunnel
+
     - name: Remove conflicting PermitTunnel @sshd_disable_permit_tunnel
       tags: sshd_disable_permit_tunnel
       lineinfile:
@@ -674,6 +926,8 @@
         regexp: (?i)^\s*PermitTunnel\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set PermitTunnel no in 00-hardening.conf @sshd_disable_permit_tunnel
       tags: sshd_disable_permit_tunnel
       lineinfile:
@@ -683,6 +937,7 @@
         regexp: (?i)^\s*PermitTunnel\b
         line: PermitTunnel no
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -691,11 +946,21 @@
     - sec
     - sshd_disable_permit_tunnel
 
+# ---------------------------------------------------------------------------
+# GatewayPorts
+# ---------------------------------------------------------------------------
 - name: SSHD disable GatewayPorts @sshd_disable_gateway_ports
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.gatewayports | default('') | lower) != 'no'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.gatewayports | default('') | lower) != 'no' }}
   block:
+    - name: Report GatewayPorts compliance status @sshd_disable_gateway_ports
+      debug:
+        msg: "GatewayPorts {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_disable_gateway_ports
+
     - name: Remove conflicting GatewayPorts @sshd_disable_gateway_ports
       tags: sshd_disable_gateway_ports
       lineinfile:
@@ -703,6 +968,8 @@
         regexp: (?i)^\s*GatewayPorts\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set GatewayPorts no in 00-hardening.conf @sshd_disable_gateway_ports
       tags: sshd_disable_gateway_ports
       lineinfile:
@@ -712,6 +979,7 @@
         regexp: (?i)^\s*GatewayPorts\b
         line: GatewayPorts no
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -720,11 +988,21 @@
     - sec
     - sshd_disable_gateway_ports
 
+# ---------------------------------------------------------------------------
+# Banner
+# ---------------------------------------------------------------------------
 - name: SSHD configure login banner @sshd_set_banner
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.banner | default('') | lower) != '/etc/issue.net'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.banner | default('') | lower) != '/etc/issue.net' }}
   block:
+    - name: Report Banner compliance status @sshd_set_banner
+      debug:
+        msg: "Banner {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_set_banner
+
     - name: Create SSH warning banner file @sshd_set_banner
       tags: sshd_set_banner
       copy:
@@ -739,6 +1017,8 @@
         owner: root
         group: root
         mode: '0644'
+      when: option_needs_change | bool
+
     - name: Remove conflicting Banner @sshd_set_banner
       tags: sshd_set_banner
       lineinfile:
@@ -746,6 +1026,8 @@
         regexp: (?i)^\s*Banner\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set Banner path in 00-hardening.conf @sshd_set_banner
       tags: sshd_set_banner
       lineinfile:
@@ -755,6 +1037,7 @@
         regexp: (?i)^\s*Banner\b
         line: Banner /etc/issue.net
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -763,11 +1046,21 @@
     - sec
     - sshd_set_banner
 
+# ---------------------------------------------------------------------------
+# PasswordAuthentication
+# ---------------------------------------------------------------------------
 - name: SSHD disable PasswordAuthentication @sshd_disable_password_auth
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.passwordauthentication | default('') | lower) != 'no'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.passwordauthentication | default('') | lower) != 'no' }}
   block:
+    - name: Report PasswordAuthentication compliance status @sshd_disable_password_auth
+      debug:
+        msg: "PasswordAuthentication {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_disable_password_auth
+
     - name: Remove conflicting PasswordAuthentication @sshd_disable_password_auth
       tags: sshd_disable_password_auth
       lineinfile:
@@ -775,6 +1068,8 @@
         regexp: (?i)^\s*PasswordAuthentication\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set PasswordAuthentication no in 00-hardening.conf @sshd_disable_password_auth
       tags: sshd_disable_password_auth
       lineinfile:
@@ -784,6 +1079,7 @@
         regexp: (?i)^\s*PasswordAuthentication\b
         line: PasswordAuthentication no
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -792,11 +1088,21 @@
     - sec
     - sshd_disable_password_auth
 
+# ---------------------------------------------------------------------------
+# KbdInteractiveAuthentication
+# ---------------------------------------------------------------------------
 - name: SSHD disable KbdInteractiveAuthentication @sshd_disable_kbd_interactive
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.kbdinteractiveauthentication | default('') | lower) != 'no'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.kbdinteractiveauthentication | default('') | lower) != 'no' }}
   block:
+    - name: Report KbdInteractiveAuthentication compliance status @sshd_disable_kbd_interactive
+      debug:
+        msg: "KbdInteractiveAuthentication {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_disable_kbd_interactive
+
     - name: Remove conflicting KbdInteractiveAuthentication @sshd_disable_kbd_interactive
       tags: sshd_disable_kbd_interactive
       lineinfile:
@@ -804,6 +1110,8 @@
         regexp: (?i)^\s*KbdInteractiveAuthentication\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set KbdInteractiveAuthentication no in 00-hardening.conf @sshd_disable_kbd_interactive
       tags: sshd_disable_kbd_interactive
       lineinfile:
@@ -813,6 +1121,7 @@
         regexp: (?i)^\s*KbdInteractiveAuthentication\b
         line: KbdInteractiveAuthentication no
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -821,11 +1130,21 @@
     - sec
     - sshd_disable_kbd_interactive
 
+# ---------------------------------------------------------------------------
+# HostKeyAlgorithms
+# ---------------------------------------------------------------------------
 - name: SSHD set HostKeyAlgorithms to ssh-ed25519 @sshd_hostkey_algorithms
   ignore_errors: "{{ ansible_check_mode }}"
-  when: >
-    (sshd_cfg.hostkeyalgorithms | default('') | lower) != 'ssh-ed25519'
+  vars:
+    option_needs_change: >-
+      {{ (sshd_cfg.hostkeyalgorithms | default('') | lower) != 'ssh-ed25519' }}
   block:
+    - name: Report HostKeyAlgorithms compliance status @sshd_hostkey_algorithms
+      debug:
+        msg: "HostKeyAlgorithms {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_hostkey_algorithms
+
     - name: Remove conflicting HostKeyAlgorithms @sshd_hostkey_algorithms
       tags: sshd_hostkey_algorithms
       lineinfile:
@@ -833,6 +1152,8 @@
         regexp: (?i)^\s*HostKeyAlgorithms\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set HostKeyAlgorithms in 00-hardening.conf @sshd_hostkey_algorithms
       tags: sshd_hostkey_algorithms
       lineinfile:
@@ -842,6 +1163,7 @@
         regexp: (?i)^\s*HostKeyAlgorithms\b
         line: HostKeyAlgorithms ssh-ed25519
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
@@ -850,14 +1172,22 @@
     - sec
     - sshd_hostkey_algorithms
 
+# ---------------------------------------------------------------------------
+# KexAlgorithms
+# ---------------------------------------------------------------------------
 - name: SSHD Only Approved KexAlgorithms @sshd_only_approved_kex
   ignore_errors: "{{ ansible_check_mode }}"
   vars:
     target_val: "sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512"
-  when: >
-    (sshd_cfg.kexalgorithms | default('') | lower)
-    != (target_val | lower)
+    option_needs_change: >-
+      {{ (sshd_cfg.kexalgorithms | default('') | lower) != (target_val | lower) }}
   block:
+    - name: Report KexAlgorithms compliance status @sshd_only_approved_kex
+      debug:
+        msg: "KexAlgorithms {{ 'non-compliant (needs remediation)' if option_needs_change | bool else 'compliant' }}"
+      changed_when: option_needs_change | bool
+      tags: sshd_only_approved_kex
+
     - name: Remove conflicting KexAlgorithms @sshd_only_approved_kex
       tags: sshd_only_approved_kex
       lineinfile:
@@ -865,6 +1195,8 @@
         regexp: (?i)^\s*KexAlgorithms\b
         state: absent
       loop: "{{ sshd_override_files }}"
+      when: option_needs_change | bool
+
     - name: Set KexAlgorithms in 00-hardening.conf @sshd_only_approved_kex
       tags: sshd_only_approved_kex
       lineinfile:
@@ -874,6 +1206,7 @@
         regexp: (?i)^\s*KexAlgorithms\b
         line: "KexAlgorithms {{ target_val }}"
         validate: /usr/sbin/sshd -t -f %s
+      when: option_needs_change | bool
       notify: Sshd restarted
   tags:
     - bl
