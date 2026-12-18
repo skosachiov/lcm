@@ -127,7 +127,25 @@
     - pam_mkhomedir
 
 - name: Check domain auth status @check_domain_auth
+  ignore_errors: true
   block:
+    - name: Check if SSSD service is active @check_domain_auth
+      command:
+        cmd: systemctl is-active sssd
+      register: sssd_service_state
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Assert SSSD service is active @check_domain_auth
+      assert:
+        that:
+          - sssd_service_state.rc == 0
+          - sssd_service_state.stdout | trim == 'active'
+        fail_msg: >-
+          SSSD service is not active (state="{{ sssd_service_state.stdout | trim }}",
+          rc={{ sssd_service_state.rc }}). Host may not be domain-joined, or SSSD is stopped.
+
     - name: Discover joined SSSD domains @check_domain_auth
       command:
         cmd: sssctl domain-list
@@ -135,16 +153,17 @@
       changed_when: false
       failed_when: false
       check_mode: false
-    - name: Fail clearly if no domains are joined @check_domain_auth
+
+    - name: Assert sssctl domain-list succeeded and returned domains @check_domain_auth
       assert:
         that:
           - sssd_domain_list.rc == 0
           - sssd_domain_list.stdout_lines | length > 0
         fail_msg: >-
-          No SSSD domains found. The host may not be joined to a domain.
-          (sssctl domain-list rc={{ sssd_domain_list.rc }}):
+          sssctl domain-list failed or returned no domains
+          (rc={{ sssd_domain_list.rc }}):
           {{ sssd_domain_list.stderr or sssd_domain_list.stdout }}
-      when: sssd_domain_list.rc == 0
+
     - name: Check status of each joined domain @check_domain_auth
       command:
         cmd: sssctl domain-status {{ item }}
@@ -153,6 +172,7 @@
       changed_when: false
       failed_when: false
       check_mode: false
+
     - name: Assert all domains are online @check_domain_auth
       assert:
         that:

@@ -163,7 +163,7 @@
       ansible.builtin.command: "true"
       changed_when: >-
         item.stat.exists
-        and item.stat.age > (24 * 60 * 60 * 120)
+        and item.stat.age > (24 * 60 * 60 * 90)
       loop: "{{ grub_pw_stat.results | default([]) }}"
       notify: Update grub
       tags:

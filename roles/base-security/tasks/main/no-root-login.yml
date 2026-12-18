@@ -2,7 +2,7 @@
   user:
     name: root
     shell: /usr/sbin/nologin
-    # password_lock: yes
+    password_lock: yes
   tags:
     - bl
     - reportable

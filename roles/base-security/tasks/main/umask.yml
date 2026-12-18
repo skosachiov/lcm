@@ -5,7 +5,7 @@
       tags: accounts_umask_etc
       lineinfile:
         dest: /etc/profile
-        line: umask 027
+        line: umask 077
         regexp: ^\s*umask.*
         state: present
         create: true
@@ -13,7 +13,7 @@
       tags: accounts_umask_etc
       lineinfile:
         dest: /etc/bash.bashrc
-        line: umask 027
+        line: umask 077
         regexp: ^\s*umask.*
         state: present
         create: true
