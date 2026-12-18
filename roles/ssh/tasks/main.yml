@@ -574,7 +574,7 @@
   ignore_errors: "{{ ansible_check_mode }}"
   vars:
     option_needs_change: >-
-      {{ (sshd_cfg.clientaliveinterval | default('') | lower) != '900' }}
+      {{ (sshd_cfg.clientaliveinterval | default('') | lower) != '300' }}
   block:
     - name: Report ClientAliveInterval compliance status @sshd_set_aliveinterval
       debug:
@@ -598,7 +598,7 @@
         create: true
         mode: '0600'
         regexp: (?i)^\s*ClientAliveInterval\b
-        line: ClientAliveInterval 900
+        line: ClientAliveInterval 300
         validate: /usr/sbin/sshd -t -f %s
       when: option_needs_change | bool
       notify: Sshd restarted
