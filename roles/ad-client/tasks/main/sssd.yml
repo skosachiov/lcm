@@ -40,7 +40,7 @@
     enabled: true
   tags:
     - ws
-    - sssd_kcm_service_enabled
+    - sssd_kcm_service_enabled    
 
 - name: Root copy realm wrapper @copy_realm_wrapper
   template:
@@ -115,7 +115,7 @@
       package:
         name: authselect-compat
         state: present
-      when:
+      when: 
         - ansible_pkg_mgr == 'dnf'
         - ansible_os_family == "RedHat" and ansible_distribution_major_version | int < 10
     - name: Pam mkhomedir rpm @pam_mkhomedir
@@ -132,49 +132,39 @@
       command:
         cmd: sssctl domain-list
       register: sssd_domain_list
-      changed_when: >-
-        sssd_domain_list.rc != 0 or
-        (sssd_domain_list.stdout_lines | reject('match', '^\s*$') | list | length) == 0
+      changed_when: false
       failed_when: false
       check_mode: false
-
-    - name: Report missing SSSD domains @check_domain_auth
-      debug:
-        msg: >-
+    - name: Fail clearly if no domains are joined @check_domain_auth
+      assert:
+        that:
+          - sssd_domain_list.rc == 0
+          - sssd_domain_list.stdout_lines | length > 0
+        fail_msg: >-
           No SSSD domains found. The host may not be joined to a domain.
           (sssctl domain-list rc={{ sssd_domain_list.rc }}):
           {{ sssd_domain_list.stderr or sssd_domain_list.stdout }}
-      when: >-
-        sssd_domain_list.rc != 0 or
-        (sssd_domain_list.stdout_lines | reject('match', '^\s*$') | list | length) == 0
-
+      when: sssd_domain_list.rc == 0
     - name: Check status of each joined domain @check_domain_auth
       command:
         cmd: sssctl domain-status {{ item }}
-      loop: "{{ sssd_domain_list.stdout_lines | reject('match', '^\s*$') | list }}"
-      when: >-
-        sssd_domain_list.rc == 0 and
-        (sssd_domain_list.stdout_lines | reject('match', '^\s*$') | list | length) > 0
+      loop: "{{ sssd_domain_list.stdout_lines }}"
       register: sssd_domain_status
       changed_when: false
       failed_when: false
       check_mode: false
-
     - name: Assert all domains are online @check_domain_auth
       assert:
         that:
           - item.rc == 0
-          - item.stdout is search('Online status:\s*Online')
+          - "'Online status: Online' in item.stdout"
         fail_msg: >-
           Domain check failed for "{{ item.item }}" (rc={{ item.rc }}):
           {{ item.stderr or item.stdout }}
         success_msg: "Domain {{ item.item }} is online"
-      loop: "{{ sssd_domain_status.results | default([]) }}"
+      loop: "{{ sssd_domain_status.results }}"
       loop_control:
         label: "{{ item.item }}"
-      when: >-
-        sssd_domain_list.rc == 0 and
-        (sssd_domain_list.stdout_lines | reject('match', '^\s*$') | list | length) > 0
   tags:
     - bl
     - reportable
