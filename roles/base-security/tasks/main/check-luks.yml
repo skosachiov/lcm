@@ -37,6 +37,7 @@
     - check_luks_ratio
 
 - name: Check LUKS password change date @check_luks_pw_date
+  ignore_errors: "{{ansible_check_mode}}"
   block:
     - name: Check LUKS password change date Tmp file @check_luks_pw_date
       tags: check_luks_pw_date
