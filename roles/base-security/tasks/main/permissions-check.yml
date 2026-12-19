@@ -543,11 +543,11 @@
 - name: Check world-writable folders sticky bit @check_ww_sticky
   ignore_errors: "{{ansible_check_mode}}"
   block:
-    - name: Find world-writable folders without sticky bit @check_ww_sticky
+    - name: Count world-writable folders without sticky bit @check_ww_sticky
       tags: check_ww_sticky
       ansible.builtin.shell: |
-        find / -xdev -type d -perm -0002 ! -perm -1000 2>/dev/null
-      register: ww_nosticky
+        find / -xdev -type d -perm -0002 ! -perm -1000 2>/dev/null | wc -l
+      register: ww_nosticky_count
       changed_when: false
       failed_when: false
       check_mode: false
@@ -565,15 +565,15 @@
       tags: check_ww_sticky
       ansible.builtin.debug:
         msg:
-          - "World-writable WITH sticky bit ({{ (ww_sticky.stdout_lines | default([])) | length }}): {{ ww_sticky.stdout_lines | default([]) }}"
-          - "World-writable WITHOUT sticky bit ({{ (ww_nosticky.stdout_lines | default([])) | length }}): {{ ww_nosticky.stdout_lines | default([]) }}"
-      changed_when: (ww_nosticky.stdout_lines | default([])) | length > 0
+          - "World-writable WITHOUT sticky bit: {{ ww_nosticky_count.stdout | trim }}"
+          - "World-writable WITH sticky bit ({{ (ww_sticky.stdout_lines | default([])) | length }}), first 10: {{ (ww_sticky.stdout_lines | default([]))[:10] }}"
+      changed_when: (ww_nosticky_count.stdout | trim | int) > 0
   tags:
     - bl
     - reportable
     - ws
     - sec
-    - check_ww_sticky    
+    - check_ww_sticky
 
 - name: Check no SUID/SGID files in home folders @check_home_suid
   ignore_errors: "{{ansible_check_mode}}"
