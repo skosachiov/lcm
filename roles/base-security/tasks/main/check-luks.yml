@@ -56,13 +56,13 @@
     - name: Check LUKS password change date Init @check_luks_pw_date
       tags: check_luks_pw_date
       stat:
-        path: /etc/ansible/luksdump.txt
+        path: /var/log/luksdump.txt
       register: result
     - name: Check LUKS password change date Init @check_luks_pw_date
       tags: check_luks_pw_date
       copy:
         src: "{{luksdump.path}}"
-        dest: /etc/ansible/luksdump.txt
+        dest: /var/log/luksdump.txt
         remote_src: true
         mode: go-rwx
       when: not result.stat.exists
@@ -73,7 +73,7 @@
       register: result
       with_items:
         - "{{luksdump.path}}"
-        - /etc/ansible/luksdump.txt
+        - /var/log/luksdump.txt
     - name: Check LUKS password change date Check @check_luks_pw_date
       tags: check_luks_pw_date
       debug:
@@ -85,7 +85,7 @@
       tags: check_luks_pw_date
       copy:
         src: "{{luksdump.path}}"
-        dest: /etc/ansible/luksdump.txt
+        dest: /var/log/luksdump.txt
         mode: go-rwx
       when:
         - result.results[0].stat.checksum != result.results[1].stat.checksum
