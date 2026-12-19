@@ -42,6 +42,7 @@
     - name: Check LUKS password change date Tmp file @check_luks_pw_date
       tags: check_luks_pw_date
       changed_when: false
+      check_mode: false
       tempfile:
         state: file
         suffix: temp
@@ -49,6 +50,7 @@
     - name: Check LUKS password change date Dump all @check_luks_pw_date
       tags: check_luks_pw_date
       changed_when: false
+      check_mode: false
       failed_when: false
       shell: 'LANG=C.UTF-8 cryptsetup luksDump $(blkid | grep LUKS | cut -f 1 -d ":") > {{luksdump.path}}'
     - name: Check LUKS password change date Init @check_luks_pw_date
