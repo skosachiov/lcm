@@ -37,62 +37,61 @@
     - check_luks_ratio
 
 - name: Check LUKS password change date @check_luks_pw_date
-  ignore_errors: "{{ansible_check_mode}}"
+  vars:
+    luks_path: /var/log/luksdump.txt
+    luks_content: "{{ luks_dump.results | map(attribute='stdout') | join('\n') }}\n"
   block:
-    - name: Check LUKS password change date Tmp file @check_luks_pw_date
-      tags: check_luks_pw_date
-      changed_when: false
+    - name: Find LUKS devices
+      ansible.builtin.command: blkid -t TYPE=crypto_LUKS -o device
+      register: luks_devices
       check_mode: false
-      tempfile:
-        state: file
-        suffix: temp
-      register: luksdump
-    - name: Check LUKS password change date Dump all @check_luks_pw_date
-      tags: check_luks_pw_date
       changed_when: false
-      check_mode: false
-      failed_when: false
-      shell: 'LANG=C.UTF-8 cryptsetup luksDump $(blkid | grep LUKS | cut -f 1 -d ":") > {{luksdump.path}}'
-    - name: Check LUKS password change date Init @check_luks_pw_date
-      tags: check_luks_pw_date
-      stat:
-        path: /var/log/luksdump.txt
-      register: result
-    - name: Check LUKS password change date Init @check_luks_pw_date
-      tags: check_luks_pw_date
-      copy:
-        src: "{{luksdump.path}}"
-        dest: /var/log/luksdump.txt
-        remote_src: true
-        mode: go-rwx
-      when: not result.stat.exists
-    - name: Check LUKS password change date Checksum @check_luks_pw_date
-      tags: check_luks_pw_date
-      stat:
-        path: "{{item}}"
-      register: result
-      with_items:
-        - "{{luksdump.path}}"
-        - /var/log/luksdump.txt
-    - name: Check LUKS password change date Check @check_luks_pw_date
-      tags: check_luks_pw_date
-      debug:
-        msg: "You need to change LUKS password"
-      changed_when:
-        - result.results[0].stat.checksum == result.results[1].stat.checksum
-        - (result.results[0].stat.ctime - result.results[1].stat.ctime) > 90*24*3600
-    - name: Check LUKS password change date Check @check_luks_pw_date
-      tags: check_luks_pw_date
-      copy:
-        src: "{{luksdump.path}}"
-        dest: /var/log/luksdump.txt
-        mode: go-rwx
-      when:
-        - result.results[0].stat.checksum != result.results[1].stat.checksum
+      failed_when: luks_devices.rc not in [0, 2]
+    - name: Check LUKS metadata
+      when: luks_devices.rc == 0 and luks_devices.stdout_lines | length > 0
+      block:
+        - name: Dump LUKS headers
+          ansible.builtin.command:
+            argv:
+              - cryptsetup
+              - luksDump
+              - "{{ item }}"
+          environment:
+            LC_ALL: C
+          loop: "{{ luks_devices.stdout_lines | sort }}"
+          register: luks_dump
+          check_mode: false
+          changed_when: false
+          failed_when: luks_dump.rc != 0 or luks_dump.stdout | trim == ''
+        - name: Get LUKS baseline
+          ansible.builtin.stat:
+            path: "{{ luks_path }}"
+            checksum_algorithm: sha1
+          register: luks_old
+        - name: Check LUKS password expiration
+          ansible.builtin.debug:
+            msg: "You need to change LUKS password"
+          changed_when: true
+          when:
+            - luks_old.stat.exists
+            - luks_old.stat.checksum == (luks_content | hash('sha1'))
+            - (ansible_date_time.epoch | int) - luks_old.stat.mtime > 90 * 86400
+        - name: Initialize or update LUKS baseline
+          ansible.builtin.copy:
+            content: "{{ luks_content }}"
+            dest: "{{ luks_path }}"
+            owner: root
+            group: root
+            mode: "0600"
+          diff: false
+  rescue:
+    - name: Report unsuccessful LUKS check
+      ansible.builtin.debug:
+        msg: "LUKS check failed at {{ ansible_failed_task.name }}. Continuing."
   tags:
     - ws
     - check_luks_pw_date
-
+    
 - name: Check LUKS cipher is aes-xts-plain64 @check_luks_cipher
   ignore_errors: "{{ansible_check_mode}}"
   block:
